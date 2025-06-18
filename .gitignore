@@ -4,3 +4,4 @@ modules/__pycache__/
 docs/
 modtest.py
 report/
+node_modules/
