@@ -1,6 +1,6 @@
-data/instance.db
-data/admin_lock.pkl
-modules/__pycache__/
+server/data/instance.db
+server/data/admin_lock.pkl
+__pycache__/
 docs/
 modtest.py
 report/

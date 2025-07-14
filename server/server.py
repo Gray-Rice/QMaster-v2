@@ -1,7 +1,9 @@
 from flask import Flask, request, render_template, redirect, url_for, flash, jsonify, session, Response
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from flask_restful import Resource, Api
+from flask_cors import CORS
 from ast import literal_eval
+import os
 
 # User-defined modules
 import modules.dbmanage as dbm
@@ -16,6 +18,11 @@ quiz = dbm.quiz()
 quest = dbm.questions()
 sco = dbm.score()
 
+# Setting Working Directory
+script_dir = os.path.dirname(os.path.abspath(__file__))
+os.chdir(script_dir)
+
+
 app = Flask(__name__)
 print("Getting Secrets....")
 secrets = sec.get_secrets()
@@ -25,88 +32,153 @@ else:
     print("Secrets Missing Exiting.....")
     exit()
 
+CORS(app)
 api = Api(app)
 
 # Flask-Login setup
-login_manager = LoginManager(app)
-login_manager.login_view = "login"
+login_manager = LoginManager()
+login_manager.init_app(app)
 
-# User class required for Flask Login
+# User class
 class User(UserMixin):
-    def __init__(self, username,role):
+    def __init__(self, username, role):
         self.id = username
         self.role = role
 
+# Load user
 @login_manager.user_loader
 def load_user(username):
     role = dbm.get_role(username)
-    if(role == None):
-        flash("User Not Found","info")
-        redirect(url_for("login"))
-    return User(username,role)
+    if role is None:
+        return None
+    return User(username, role)
 
 
-@app.route("/", methods=["GET"])
-def home():
-    return render_template("index.html")
-
-@app.route('/login', methods=['GET', 'POST'])
+@app.route("/login", methods=["POST"])
 def login():
-    error = None
-    if request.method == 'POST':
-        username = request.form.get('username').strip()
-        password = request.form.get('password').strip()
+    data = request.get_json()
+    username = data.get('username', '').strip()
+    password = data.get('password', '').strip()
 
-        valid = sec.verify_login(username, password)
-        if valid[0]:
-            session["user"] = valid[1]
-            user = load_user(username)
-            login_user(user)
-            if (user.role == "admin"):
-                return redirect(url_for('admin_dashboard'))
-            return redirect(url_for('user_dashboard'))
+    if not username or not password:
+        return jsonify({"error": "Username and password required"}), 400
+
+    valid = sec.verify_login(username, password)
+    if valid[0]:
+        user = load_user(username)
+        login_user(user)
+        session["user"] = username
+        return jsonify({"message": "Login successful", "username": username, "role": user.role}), 200
+    else:
+        if valid[1] == "usr":
+            return jsonify({"error": "Username does not exist"}), 404
         else:
-            if(valid[1] == "usr"):
-                error = "Username does not exist"
-            else:
-                error = "Wrong Password."
+            return jsonify({"error": "Wrong password"}), 401
 
-    return render_template('login.html', error=error)
+@app.route("/logout", methods=["POST"])
+@login_required
+def logout():
+    session.clear()
+    logout_user()
+    return jsonify({"message": "Logout successful"}), 200
 
-@app.route("/register",methods=["POST","GET"])
+@app.route("/register", methods=["POST"])
 def register():
-    if request.method == "POST":
-        user_data = [
-            request.form.get('username').strip(),
-            request.form.get('password').strip(),
-            request.form.get('fullname').strip(),
-            request.form.get('qualification').strip(),
-            request.form.get('dob'),
-        ]
-        if(not util.valid_mail(user_data[0])):
-            return render_template("register.html",message="Username Error: Not a valid mail")
-        for i in user_data:
-            if(i == ""):
-                return render_template("register.html",message="Input Error: Check if values entered are correct")
-        if(uobj.add(user_data)):
-            flash("Registration sucessfully<br>Login to Proceed","info")
-            return redirect("/login")
-        else:
-            return render_template("register.html",message=(f"Username {user_data[0]} already exists."))
-    return render_template("register.html")
+    data = request.get_json()
+    username = data.get("username", "").strip()
+    password = data.get("password", "").strip()
+    fullname = data.get("fullname", "").strip()
+    qualification = data.get("qualification", "").strip()
+    dob = data.get("dob", "").strip()
+
+    if not util.valid_mail(username):
+        return jsonify({"error": "Invalid email format"}), 400
+
+    if not all([username, password, fullname, qualification, dob]):
+        return jsonify({"error": "All fields are required"}), 400
+
+    user_data = [username, password, fullname, qualification, dob]
+
+    if uobj.add(user_data):
+        return jsonify({"message": "Registration successful"}), 201
+    else:
+        return jsonify({"error": f"Username {username} already exists"}), 409
 
 ################################################################### API
 
 class subject_api(Resource):
+    @login_required
     def get(self):
-        token = request.headers.get("X-API-KEY")
-        if (not sec.check_token(token)):
-            return {"Error": "Unauthorized - Invalid or No API Key Provided"}, 401
         subjects = apitools.get_sub()
-        if (subjects):
-            return jsonify({"Subjects": subjects})
-        return {"Error": "No subjects found"}, 204
-        
+        if subjects:
+            return {"subjects": subjects}, 200
+        return {"error": "No subjects found"}, 204
+
+    @login_required
+    def post(self):
+        if current_user.role != "admin":
+            return {"error": "Unauthorized - Admin only"}, 403
+
+        data = request.get_json()
+        if not data:
+            return {"error": "Missing JSON body"}, 400
+
+        sub_data = [
+            data.get("code", "").strip(),
+            data.get("subject", "").strip(),
+            data.get("description", "").strip()
+        ]
+
+        if not all(sub_data):
+            return {"error": "All fields are required"}, 400
+
+        if sub.add(sub_data):
+            return {
+                "message": f"{sub_data[0]}: \"{sub_data[1]}\" added successfully"
+            }, 201
+        else:
+            return {
+                "error": f"{sub_data[0]}: \"{sub_data[1]}\" already exists"
+            }, 409
+
+    @login_required
+    def put(self):
+        if current_user.role != "admin":
+            return {"error": "Unauthorized - Admin only"}, 403
+
+        data = request.get_json()
+        if not data:
+            return {"error": "Missing JSON body"}, 400
+
+        up_data = [
+            data.get("subject", "").strip(),
+            data.get("description", "").strip(),
+            data.get("sub_id", "").strip()
+        ]
+
+        if not all(up_data):
+            return {"error": "All fields are required"}, 400
+
+        if sub.update(up_data):
+            return {"message": "Subject updated successfully"}, 200
+        else:
+            return {"error": "Update failed"}, 400
+
+    @login_required
+    def delete(self):
+        if current_user.role != "admin":
+            return {"error": "Unauthorized - Admin only"}, 403
+
+        data = request.get_json()
+        if not data or "sub_id" not in data:
+            return {"error": "Missing sub_id"}, 400
+
+        sub_id = data["sub_id"].strip()
+
+        if sub.remove(sub_id):
+            return {"message": "Subject deleted successfully"}, 200
+        else:
+            return {"error": "Deletion failed"}, 400
 
 class chapter_api(Resource):
     def get(self):
@@ -583,14 +655,6 @@ def get_quiz():
         chap_id = request.form.get("chap_id")
         return render_template("forms/quiz/delete.html",quizlist=quiz.get(chap_id))
 
-
-@app.route('/logout')
-@login_required
-def logout():
-    logout_user()
-    session.clear()
-    flash("Logout successful.","info")
-    return redirect("/login")
 
 if __name__ == '__main__':
     sec.start_checkup()
