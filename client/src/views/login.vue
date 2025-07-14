@@ -48,26 +48,30 @@ const handleLogin = async () => {
     const data = await response.json()
 
     if (!response.ok) {
-      message.value = data.error || 'Login failed'
+      message.value = data.error || 'Unknown Error'
       return
     }
 
-    // ✅ Login success
+    //Save token and redirect
     message.value = data.message
     success.value = true
 
-    // ✅ Save to localStorage
-    localStorage.setItem('username', data.username)
-    localStorage.setItem('role', data.role)
+    localStorage.setItem('token', data.token)
 
-    // ✅ Redirect
+    //Decode token to extract role
+    const base64Payload = data.token.split('.')[1]
+    const payload = JSON.parse(atob(base64Payload))
+    localStorage.setItem('role', payload.role)
+    localStorage.setItem('username', payload.username)
+
     setTimeout(() => {
-      if (data.role === 'admin') {
+      if (payload.role === 'admin') {
         router.push('/admin/dashboard')
       } else {
         router.push('/user/dashboard')
       }
-    }, 1000) // wait briefly so user can see the message
+    }, 1000)
+
   } catch (err) {
     message.value = 'Error connecting to server'
   }

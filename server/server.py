@@ -2,8 +2,10 @@ from flask import Flask, request, render_template, redirect, url_for, flash, jso
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from flask_restful import Resource, Api
 from flask_cors import CORS
+from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity
 from ast import literal_eval
 import os
+import datetime
 
 # User-defined modules
 import modules.dbmanage as dbm
@@ -27,17 +29,18 @@ app = Flask(__name__)
 print("Getting Secrets....")
 secrets = sec.get_secrets()
 if(secrets != None):
-    app.secret_key = secrets["SECRET_KEY"]
+    app.config["JWT_SECRET_KEY"] = secrets["SECRET_KEY"]
 else:
     print("Secrets Missing Exiting.....")
     exit()
 
+app.config["JWT_ACCESS_TOKEN_EXPIRES"] = datetime.timedelta(hours=1)
 CORS(app)
 api = Api(app)
 
-# Flask-Login setup
-login_manager = LoginManager()
-login_manager.init_app(app)
+# # Flask-Login setup
+# login_manager = LoginManager()
+# login_manager.init_app(app)
 
 # User class
 class User(UserMixin):
@@ -64,16 +67,22 @@ def login():
         return jsonify({"error": "Username and password required"}), 400
 
     valid = sec.verify_login(username, password)
-    if valid[0]:
-        user = load_user(username)
-        login_user(user)
-        session["user"] = username
-        return jsonify({"message": "Login successful", "username": username, "role": user.role}), 200
-    else:
+    if not valid[0]:
         if valid[1] == "usr":
             return jsonify({"error": "Username does not exist"}), 404
         else:
             return jsonify({"error": "Wrong password"}), 401
+    else:
+        # user = load_user(username)
+        # login_user(user)
+        # session["user"] = username
+        # return jsonify({"message": "Login successful", "username": username, "role": user.role}), 200
+        atok = create_access_token(identity={"username": username, "role": role})
+        return jsonify({
+            "message": "Login successful",
+            "token": atok
+        }), 200
+
 
 @app.route("/logout", methods=["POST"])
 @login_required
