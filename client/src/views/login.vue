@@ -58,22 +58,21 @@ const handleLogin = async () => {
 
     localStorage.setItem('token', data.token)
 
-    //Decode token to extract role
-    const base64Payload = data.token.split('.')[1]
-    const payload = JSON.parse(atob(base64Payload))
-    localStorage.setItem('role', payload.role)
-    localStorage.setItem('username', payload.username)
+    const payload = JSON.parse(atob(data.token.split('.')[1]))
+    const user = payload.sub
 
-    setTimeout(() => {
-      if (payload.role === 'admin') {
-        router.push('/admin/dashboard')
-      } else {
-        router.push('/user/dashboard')
-      }
-    }, 1000)
+    localStorage.setItem('username', user.username)
+    localStorage.setItem('role', user.role)
+
+    if (user.role === 'admin') {
+      router.push('/admin/dashboard')
+    } else {
+      router.push('/user/dashboard')
+    }
 
   } catch (err) {
     message.value = 'Error connecting to server'
+    console.log(err)
   }
 }
 </script>

@@ -20,6 +20,9 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 const message = ref('')
 const form = ref({
   fullname: '',
@@ -37,10 +40,14 @@ const handleRegister = async () => {
       body: JSON.stringify(form.value)
     })
     const data = await res.json()
-    if (!res.ok) throw new Error(data.message || 'Registration failed')
-    message.value = 'Registered successfully!'
+    if (!res.ok) throw new Error(data.error || 'Registration failed')
+    message.value = 'Registered successfully! Redirecting to Login'
+    setTimeout(() => {
+      router.push('/login')
+    }, 1000)
   } catch (err) {
     message.value = err.message
+    console.log(err)
   }
 }
 </script>

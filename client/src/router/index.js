@@ -10,7 +10,8 @@ const routes = [
   { path: '/login', component: login },
   { path: '/register', component: register },
   { path: '/admin/dashboard', component: admindash, meta: { requiresAuth: true, role: 'admin' } },
-  { path: '/user/dashboard', component: userdash, meta: { requiresAuth: true, role: 'user' } }
+  { path: '/user/dashboard', component: userdash, meta: { requiresAuth: true, role: 'user' } },
+  { path: '/logout', component: logout}
 ]
 
 const router = createRouter({
@@ -26,6 +27,7 @@ router.beforeEach((to, from, next) => {
 
   const username = localStorage.getItem('username')
   const role = localStorage.getItem('role')
+  
 
   if (requiresAuth) {
     if (!username || !role) {
