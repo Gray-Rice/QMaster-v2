@@ -1,11 +1,18 @@
 from flask import Flask, request, render_template, redirect, url_for, flash, jsonify, session, Response
-from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
+#from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from flask_restful import Resource, Api
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity
 from ast import literal_eval
 import os
 import datetime
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+# Setting Working Directory
+script_dir = os.path.dirname(os.path.abspath(__file__))
+os.chdir(script_dir)
 
 # User-defined modules
 import modules.dbmanage as dbm
@@ -20,9 +27,7 @@ quiz = dbm.quiz()
 quest = dbm.questions()
 sco = dbm.score()
 
-# Setting Working Directory
-script_dir = os.path.dirname(os.path.abspath(__file__))
-os.chdir(script_dir)
+
 
 
 app = Flask(__name__)
@@ -48,10 +53,10 @@ api = Api(app)
 # login_manager.init_app(app)
 
 # User class
-class User(UserMixin):
-    def __init__(self, username, role):
-        self.id = username
-        self.role = role
+# class User(UserMixin):
+#     def __init__(self, username, role):
+#         self.id = username
+#         self.role = role
 
 # Load user
 # @login_manager.user_loader
@@ -90,13 +95,6 @@ def login():
             "token": atok
         }), 200
 
-
-@app.route("/logout", methods=["POST"])
-@jwt_required
-def logout():
-    session.clear()
-    logout_user()
-    return jsonify({"message": "Logout successful"}), 200
 
 @app.route("/register", methods=["POST"])
 def register():

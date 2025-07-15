@@ -1,17 +1,13 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import home from '../views/home.vue'
-import login from '../views/login.vue'
-import register from '../views/register.vue'
-import admindash from '../views/admindash.vue'
-import userdash from '../views/userdash.vue'
+
 
 const routes = [
-  { path: '/', component: home },
-  { path: '/login', component: login },
-  { path: '/register', component: register },
-  { path: '/admin/dashboard', component: admindash, meta: { requiresAuth: true, role: 'admin' } },
-  { path: '/user/dashboard', component: userdash, meta: { requiresAuth: true, role: 'user' } },
-  { path: '/logout', component: logout}
+  { path: '/', component: () => import('../views/home.vue') },
+  { path: '/login', component: () => import('../views/login.vue') },
+  { path: '/register', component: () => import('../views/register.vue') },
+  { path: '/admin/dashboard', meta: { requiresAuth: true, role: 'admin' }, component: () => import('../views/admindash.vue') },
+  { path: '/user/dashboard', meta: { requiresAuth: true, role: 'user' }, component: () => import('../views/userdash.vue') },
+  { path: '/logout', component: () => import('../views/logout.vue')}
 ]
 
 const router = createRouter({
