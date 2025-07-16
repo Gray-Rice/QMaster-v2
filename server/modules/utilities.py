@@ -91,14 +91,6 @@ def timegate(qlist):
         i.append( cur >= start and cur <= end )
     return qlist
 
-def check(key,data):
-    for x in data:
-        for i in x:
-            i = str(i).lower()
-            if(key in i or key == i):
-                return x
-    return False
-
 def userswap(id):
     obj = dbm.users()
     return obj.username(id)
@@ -135,62 +127,69 @@ def strip_ans(qlist):
         ans[i[0]] = quest[-1][i[-1]-1]
     return qs,ans
 
+def check(key,data):
+    for x in data:
+        for i in x:
+            i = str(i).lower()
+            if(key in i or key == i):
+                return x
+    return False
 
-def search(query,admin=False):
+from flask import jsonify
+
+def search(query, admin=False):
     match query[0].lower():
         case "user":
-            if(admin != True):
-                return "<p>Unauthorised action</p>"
+            if not admin:
+                return jsonify({"error": "Unauthorized action"}), 403
+            
             obj = dbm.users()
-            result = check(query[1],obj.get())
-            if(result):
-                return render_template("search/user.html",result=result)
+            result = check(query[1], obj.get())
+            if result:
+                return jsonify({"type": "user", "result": result})
             else:
-                query[0] = query[0].capitalize()
-                return render_template("search/notfound.html",query=query)
-        
+                return jsonify({"error": f"No { query[0] } found for \'{ query[1] }\'"}), 404
+
         case "subject":
             obj = dbm.subject()
-            result = check(query[1],obj.get())
-            if(result):
-                return render_template("search/subject.html",result=result)
+            result = check(query[1], obj.get())
+            if result:
+                return jsonify({"type": "subject", "result": result})
             else:
-                query[0] = query[0].capitalize()
-                return render_template("search/notfound.html",query=query)
-        
+                return jsonify({"error": f"No { query[0] } found for \'{ query[1] }\'"}), 404
+
         case "chapter":
             obj = dbm.chapter()
-            result = check(query[1],obj.get())
-            if(result):
+            result = check(query[1], obj.get())
+            if result:
                 result = list(result)
-                # id,subject ,chap_code,name,description
                 result[1] = subswap(result[1])
-                return render_template("search/chapter.html",result=result)
+                return jsonify({"type": "chapter", "result": result})
             else:
-                query[0] = query[0].capitalize()
-                return render_template("search/notfound.html",query=query)
-        
+                return jsonify({"error": f"No { query[0] } found for \'{ query[1] }\'"}), 404
+
         case "quiz":
             obj = dbm.quiz()
-            result = check(query[1],obj.get())
-            if(result):
+            result = check(query[1], obj.get())
+            if result:
                 result = list(result)
-                # id,chapter_id,name,quiz_date,duration,description,chaper name,subject
                 result.extend(chapswap(result[1]))
-                return render_template("search/quiz.html",result=result)
+                return jsonify({"type": "quiz", "result": result})
             else:
-                query[0] = query[0].capitalize()
-                return render_template("search/notfound.html",query=query)
-        
+                return jsonify({"error": f"No { query[0] } found for \'{ query[1] }\'"}), 404
+
         case "question":
             obj = dbm.questions()
-            result = check(query[1],obj.get())
-            if(result):
+            result = check(query[1], obj.get())
+            if result:
                 result = list(result)
-                # id, quiz_id, qstatement, opt1, opt2, opt3, opt4, copt,quiz_name,chapter,subject
                 result = process_quest(result)
                 result.extend(quizswap(result[1]))
-                return render_template("search/quest.html",result=result,admin=True)
+                if(not admin):
+                    result.pop(4)
+                return jsonify({"type": "question", "result": result})
             else:
-                query[0] = query[0].capitalize()
-                return render_template("search/notfound.html",query=query)
+                return jsonify({"error": f"No { query[0] } found for \'{ query[1] }\'"}), 404
+
+        case _:
+            return jsonify({"error": "Invalid search type"}), 400
