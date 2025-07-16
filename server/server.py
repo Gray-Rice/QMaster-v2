@@ -1,8 +1,7 @@
 from flask import Flask, request, render_template, redirect, url_for, flash, jsonify, session, Response
-#from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from flask_restful import Resource, Api
 from flask_cors import CORS
-from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity
+from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity, get_jwt
 from ast import literal_eval
 import os
 import datetime
@@ -27,8 +26,7 @@ quiz = dbm.quiz()
 quest = dbm.questions()
 sco = dbm.score()
 
-
-
+######## START
 
 app = Flask(__name__)
 print("Getting Secrets....")
@@ -48,23 +46,31 @@ jwt = JWTManager(app)
 CORS(app)
 api = Api(app)
 
-# # Flask-Login setup
-# login_manager = LoginManager()
-# login_manager.init_app(app)
+# JWT error handlers
+# @jwt.unauthorized_loader
+# def missing_token(error_msg):
+#     return jsonify(error="Authorization token required"), 401
 
-# User class
-# class User(UserMixin):
-#     def __init__(self, username, role):
-#         self.id = username
-#         self.role = role
+# @jwt.invalid_token_loader
+# def invalid_token(error_msg):
+#     return jsonify(error="Invalid token"), 422
 
-# Load user
-# @login_manager.user_loader
-# def load_user(username):
-#     role = dbm.get_role(username)
-#     if role is None:
-#         return None
-#     return User(username, role)
+# @jwt.expired_token_loader
+# def expired_token(jwt_header, jwt_payload):
+#     return jsonify(error="Token has expired"), 401
+
+# JWT Role Extraction code
+def jwt_role():
+    # try:
+    #     verify_jwt_in_request()
+    #     identity = get_jwt_identity()
+    #     print(identity)
+    #     return identity
+    # except Exception as e:
+    #     print(str(e))
+    #     return None
+    return get_jwt().get("role") 
+
 
 
 @app.route("/login", methods=["POST"])
@@ -88,8 +94,10 @@ def login():
         # session["user"] = username
         # return jsonify({"message": "Login successful", "username": username, "role": user.role}), 200
         role = dbm.get_role(username)
-        print(role)
-        atok = create_access_token(identity={"username": username, "role": role})
+        atok = create_access_token(
+            identity=username,
+            additional_claims={"role": role}
+        )
         return jsonify({
             "message": "Login successful",
             "token": atok
@@ -118,17 +126,32 @@ def register():
     else:
         return jsonify({"error": f"Username {username} already exists"}), 409
 
+############################################################ Search
+
+@app.route('/search',methods=["POST","GET"])
+@jwt_required()  
+def search():
+    data = request.get_json()  # parses the incoming JSON payload
+    query = [data.get("category"), data.get("keyword")]
+    role = jwt_role()
+    if(role == 'user'):
+        return util.search(query)
+    elif(role == 'admin'):
+        return util.search(query,True)
+    else:
+        return jsonify({"msg":"Invalid JWT"}), 422
+
 ################################################################### API
 
 class subject_api(Resource):
-    @jwt_required
+    @jwt_required()
     def get(self):
         subjects = apitools.get_sub()
         if subjects:
             return {"subjects": subjects}, 200
         return {"error": "No subjects found"}, 204
 
-    @jwt_required
+    @jwt_required()
     def post(self):
         if current_user.role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
@@ -155,7 +178,7 @@ class subject_api(Resource):
                 "error": f"{sub_data[0]}: \"{sub_data[1]}\" already exists"
             }, 409
 
-    @jwt_required
+    @jwt_required()
     def put(self):
         if current_user.role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
@@ -178,7 +201,7 @@ class subject_api(Resource):
         else:
             return {"error": "Update failed"}, 400
 
-    @jwt_required
+    @jwt_required()
     def delete(self):
         if current_user.role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
@@ -237,7 +260,7 @@ api.add_resource(score_api, "/api/scores")
 
 ######################################################### Scores
 # @app.route('/user/report/<int:report_id>/')
-# @jwt_required 
+# @jwt_required() 
 # def view_report(report_id):
 #     at = sco.get_report(report_id)
 #     score = at[1]
@@ -247,7 +270,7 @@ api.add_resource(score_api, "/api/scores")
 #     return render_template("score/report.html",user=session["user"]["fname"],quiz=quiz.name(at[0]),score=score,ratio=ratio,report=report,time=time)
 
 # @app.route('/user/scores/')
-# @jwt_required
+# @jwt_required()
 # def view_score():
 #     user_id = session["user"]["id"]
 #     alist = {}
@@ -267,7 +290,7 @@ api.add_resource(score_api, "/api/scores")
 #     return render_template("score/attempts.html",alist=alist,user=session["user"]["fname"])
 
 # @app.route('/score/save/<int:quiz_id>/',methods=['POST'])
-# @jwt_required 
+# @jwt_required() 
 # def store_quiz(quiz_id):
 #     user_id = session["user"]["id"]
 #     qlist,akey = session["quiz_con"]
@@ -295,7 +318,7 @@ api.add_resource(score_api, "/api/scores")
 
 # ############################################################ User Path
 # @app.route('/user/')
-# @jwt_required  
+# @jwt_required()  
 # def user_dashboard():
 #     user = session["user"]
 #     q = util.timegate([ list(x) for x in  quiz.get()])
@@ -304,30 +327,18 @@ api.add_resource(score_api, "/api/scores")
 #     return render_template("user/dashboard.html",user=user["fname"],sublist=sub.get(),quizlist=q)
 
 # @app.route('/user/quiz/<int:quiz_id>')
-# @jwt_required 
+# @jwt_required() 
 # def user_quiz(quiz_id):
 #     dur = int(quiz.get(quiz_id=quiz_id)[0][5]) * 60 
 #     qlist,ans = util.strip_ans(quest.get(quiz_id))
 #     session["quiz_con"] = [qlist,ans]
 #     return render_template("user/quiz.html",user=session["user"],qlist=qlist,quiz_id=quiz_id,dur=dur)
 
-# ############################################################ Search
 
-# @app.route('/search',methods=["GET","POST"])
-# @jwt_required  
-# def search():
-#     if(request.method == "GET"):
-#         user = session["user"]
-#         return render_template("search/search.html",role=user["role"],user=user["fname"])
-#     query = [request.form.get("category"),request.form.get("keyword")]
-#     if(current_user.role != "admin"):
-#         return util.search(query)
-#     else:
-#         return util.search(query,True)
 
 # ############################################################ API
 # @app.route('/add/api',methods=["POST"])
-# @jwt_required  
+# @jwt_required()  
 # def add_api():
 #     if(current_user.role != "admin"):
 #         return "Error unauthorised <a href=/user>Go Back</a>"
@@ -339,7 +350,7 @@ api.add_resource(score_api, "/api/scores")
 #     return redirect(url_for("admin_api"))
 
 # @app.route('/delete/api',methods=["POST"])
-# @jwt_required  
+# @jwt_required()  
 # def del_api():
 #     if(current_user.role != "admin"):
 #         return "Error unauthorised <a href=/user>Go Back</a>"
@@ -352,35 +363,35 @@ api.add_resource(score_api, "/api/scores")
 
 # ############################################################ Admin Paths
 # @app.route('/admin/')
-# @jwt_required  
+# @jwt_required()  
 # def admin_dashboard():
 #     if(current_user.role != "admin"):
 #         return "Error unauthorised <a href=/user>Go Back</a>"
 #     return render_template("admin/dashboard.html",user="Admin")
 
 # @app.route('/admin/api')
-# @jwt_required  
+# @jwt_required()  
 # def admin_api():
 #     if(current_user.role != "admin"):
 #         return "Error unauthorised"
 #     return render_template("admin/api.html",user="Admin",userlist=uobj.get(),admin_token=sec.get_token(0),tokenlist=sec.active_tokens())
 
 # @app.route('/admin/user')
-# @jwt_required  
+# @jwt_required()  
 # def admin_user():
 #     if(current_user.role != "admin"):
 #         return "Error unauthorised"
 #     return render_template("admin/users.html",user="Admin",userlist=uobj.get())
 
 # @app.route('/admin/subject')
-# @jwt_required  
+# @jwt_required()  
 # def admin_subject():
 #     if(current_user.role != "admin"):
 #         return "Error unauthorised"
 #     return render_template("admin/subject.html",user="Admin",sublist=sub.get())
 
 # @app.route('/admin/quiz')
-# @jwt_required  
+# @jwt_required()  
 # def admin_quiz():
 #     if(current_user.role != "admin"):
 #         return "Error unauthorised"
@@ -388,14 +399,14 @@ api.add_resource(score_api, "/api/scores")
 
 
 # @app.route('/admin/questions')
-# @jwt_required  
+# @jwt_required()  
 # def admin_question():
 #     if(current_user.role != "admin"):
 #         return "Error unauthorised"
 #     return render_template("admin/questions.html",user="Admin",quizlist=quiz.get())
 
 # @app.route('/admin/chapter')
-# @jwt_required  
+# @jwt_required()  
 # def admin_chapter():
 #     if(current_user.role != "admin"):
 #         return "Error unauthorised"
@@ -404,7 +415,7 @@ api.add_resource(score_api, "/api/scores")
 
 # ############################################################ User Management
 # @app.route('/add/user/',methods=["POST"])
-# @jwt_required  
+# @jwt_required()  
 # def add_user():
 #     user_data = [
 #             request.form.get('username').strip(),
@@ -428,7 +439,7 @@ api.add_resource(score_api, "/api/scores")
 #         return redirect(url_for("admin_user"))
 
 # @app.route('/delete/user/',methods=["POST"])
-# @jwt_required 
+# @jwt_required() 
 # def del_user():
 #     if(current_user.role != "admin"):
 #             return "Error unauthorised <a href=/user>Go Back</a>"
@@ -442,7 +453,7 @@ api.add_resource(score_api, "/api/scores")
 # ############################################################ Questions
 
 # @app.route('/add/questions/',methods=["GET","POST"])
-# @jwt_required  
+# @jwt_required()  
 # def add_question():
 #     if(current_user.role != "admin"):
 #         return "Error unauthorised"
@@ -466,7 +477,7 @@ api.add_resource(score_api, "/api/scores")
 #     return render_template("forms/quest/add.html",n=quest_d[1])
 
 # @app.route('/edit/question',methods=["POST"])
-# @jwt_required
+# @jwt_required()
 # def edit_quest():
 #     up_data = [ request.form.get('qstatement').strip(),]
 #     for j in range(0,4):
@@ -479,7 +490,7 @@ api.add_resource(score_api, "/api/scores")
 #     return redirect(url_for("admin_question"))
 
 # @app.route("/delete/question", methods=["POST"])
-# @jwt_required
+# @jwt_required()
 # def del_quest():
 #     quest_id = request.form.get("quest_id")
 #     if(quest.remove(quest_id)):
@@ -508,7 +519,7 @@ api.add_resource(score_api, "/api/scores")
 
 # ############################################################ Subject paths
 # @app.route("/add/subject",methods=["POST"])
-# @jwt_required
+# @jwt_required()
 # def add_subject():
 #     if(current_user.role != "admin"):
 #         return "<p>Error unauthorised</p>"
@@ -525,7 +536,7 @@ api.add_resource(score_api, "/api/scores")
 #     return redirect(url_for("admin_subject"))
 
 # @app.route("/edit/subject", methods=["POST"])
-# @jwt_required
+# @jwt_required()
 # def edit_subject():
 #     up_data = [
 #         request.form.get("subject"),
@@ -539,7 +550,7 @@ api.add_resource(score_api, "/api/scores")
 #     return redirect(url_for("admin_subject"))
 
 # @app.route("/delete/subject", methods=["POST"])
-# @jwt_required
+# @jwt_required()
 # def rm_subject():
 #     sub_id = request.form.get("sub_id")
 #     if(sub.remove(sub_id)):
@@ -551,7 +562,7 @@ api.add_resource(score_api, "/api/scores")
 # ############################################################ Chapter Path
 
 # @app.route("/add/chapter",methods=["POST"])
-# @jwt_required
+# @jwt_required()
 # def add_chapter():
 #     if(current_user.role != "admin"):
 #         return "<p>Error unauthorised</p>"
@@ -569,7 +580,7 @@ api.add_resource(score_api, "/api/scores")
 #     return redirect(url_for("admin_chapter"))
 
 # @app.route("/edit/chapter", methods=["POST"])
-# @jwt_required
+# @jwt_required()
 # def edit_chapter():
 #     up_data = [
 #         request.form.get("name"),
@@ -583,7 +594,7 @@ api.add_resource(score_api, "/api/scores")
 #     return redirect(url_for("admin_chapter"))
 
 # @app.route("/delete/chapter", methods=["POST"])
-# @jwt_required
+# @jwt_required()
 # def del_chapter():
 #     chap_id = request.form.get("chap_id")
 #     if(chap.remove(chap_id)):
@@ -605,7 +616,7 @@ api.add_resource(score_api, "/api/scores")
 
 # ############################################################ Quiz path
 # @app.route("/add/quiz",methods=["POST"])
-# @jwt_required
+# @jwt_required()
 # def add_quiz():
 #     if(current_user.role != "admin"):
 #         return "<p>Error unauthorised</p>"
@@ -625,7 +636,7 @@ api.add_resource(score_api, "/api/scores")
 #     return redirect(url_for("admin_quiz"))
 
 # @app.route("/edit/quiz", methods=["POST"])
-# @jwt_required
+# @jwt_required()
 # def edit_quiz():
 #     up_data = [
 #         request.form.get("name"),
@@ -641,7 +652,7 @@ api.add_resource(score_api, "/api/scores")
 #     return redirect(url_for("admin_quiz"))
 
 # @app.route("/delete/quiz", methods=["POST"])
-# @jwt_required
+# @jwt_required()
 # def del_quiz():
 #     quiz_id = request.form.get("quiz_id")
 #     if(quiz.remove(quiz_id)):

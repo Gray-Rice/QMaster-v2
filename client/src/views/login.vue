@@ -57,14 +57,15 @@ const handleLogin = async () => {
     success.value = true
 
     localStorage.setItem('token', data.token)
+    console.log(data.token)
+
 
     const payload = JSON.parse(atob(data.token.split('.')[1]))
-    const user = payload.sub
 
-    localStorage.setItem('username', user.username)
-    localStorage.setItem('role', user.role)
+    localStorage.setItem('username', payload.sub)
+    localStorage.setItem('role', payload.role)
 
-    if (user.role === 'admin') {
+    if (payload.role === 'admin') {
       router.push('/admin/dashboard')
     } else {
       router.push('/user/dashboard')
