@@ -25,7 +25,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import SearchResult from '@/components/search-result.vue'
+import SearchResult from '../components/search-results.vue'
 
 const keyword = ref('')
 const category = ref('')

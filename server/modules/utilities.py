@@ -127,12 +127,16 @@ def strip_ans(qlist):
         ans[i[0]] = quest[-1][i[-1]-1]
     return qs,ans
 
-def check(key,data):
+def check(key,data,strict=False):
     for x in data:
         for i in x:
             i = str(i).lower()
-            if(key in i or key == i):
-                return x
+            if(not strict):
+                if(key in i or key == i):
+                    return x
+            else:
+                if(key == i):
+                    return x
     return False
 
 from flask import jsonify
@@ -144,7 +148,7 @@ def search(query, admin=False):
                 return jsonify({"error": "Unauthorized action"}), 403
             
             obj = dbm.users()
-            result = check(query[1], obj.get())
+            result = check(query[1], obj.get(),strict=True)
             if result:
                 return jsonify({"type": "user", "result": result})
             else:
