@@ -5,10 +5,10 @@ const routes = [
   { path: '/', component: () => import('../views/home.vue') },
   { path: '/login', component: () => import('../views/login.vue') },
   { path: '/register', component: () => import('../views/register.vue') },
-  { path: '/admin/dashboard', meta: { requiresAuth: true, role: 'admin' }, component: () => import('../views/admindash.vue') },
-  { path: '/user/dashboard', meta: { requiresAuth: true, role: 'user' }, component: () => import('../views/userdash.vue') },
-  { path: '/logout', component: () => import('../views/logout.vue')},
-  { path: '/search', component: () => import('../views/search.vue'),meta: { requiresAuth: true}},
+  { path: '/admin/', meta: { requiresAuth: true, role: 'admin' }, component: () => import('../views/admindash.vue') },
+  { path: '/admin/subject', meta: { requiresAuth: true, role: 'admin' }, component: () => import('../views/admindash.vue') },
+  { path: '/user/', meta: { requiresAuth: true, role: 'user' }, component: () => import('../views/userdash.vue') },
+  { path: '/logout', component: () => import('../views/logout.vue')}
 ]
 
 const router = createRouter({

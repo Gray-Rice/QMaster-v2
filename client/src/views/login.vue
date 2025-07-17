@@ -66,9 +66,9 @@ const handleLogin = async () => {
     localStorage.setItem('role', payload.role)
 
     if (payload.role === 'admin') {
-      router.push('/admin/dashboard')
+      router.push('/admin/')
     } else {
-      router.push('/user/dashboard')
+      router.push('/user/')
     }
 
   } catch (err) {

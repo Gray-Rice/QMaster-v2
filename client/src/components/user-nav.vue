@@ -1,0 +1,19 @@
+<template>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top" style="background-color: #3b4f61;">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/user" style="padding-right: 2%;">Dashboard</a>
+        <a href="/search" style="color: white; padding-right: 2%;">Search</a>
+        <a href="/user/scores/" style="color: white;">Scores</a>
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" style="color: white;">
+                    {{ user }}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item text-danger" href="/logout">Logout</a></li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+</nav>
+</template>
