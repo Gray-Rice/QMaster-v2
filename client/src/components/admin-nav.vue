@@ -14,12 +14,7 @@
       <!-- User dropdown -->
       <div class="ms-auto">
         <div class="dropdown">
-          <a
-            class="nav-block dropdown-toggle"
-            href="#"
-            data-bs-toggle="dropdown"
-            role="button"
-          >
+          <a class="nav-block dropdown-toggle" href="#" data-bs-toggle="dropdown" role="button" >
             {{ username }}
           </a>
           <ul class="dropdown-menu dropdown-menu-end">
@@ -35,33 +30,9 @@
 </template>
 
 <script setup>
-import { onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const username = localStorage.getItem('username') || 'User'
 
 </script>
-
-<style scoped>
-.nav-block {
-  padding: 10px 15px;
-  color: white;
-  background-color: #4c6377;
-  border-radius: 8px;
-  text-decoration: none;
-  display: inline-block;
-  font-weight: 500;
-  transition: background-color 0.3s ease;
-}
-
-.nav-block:hover {
-  background-color: #5f7790;
-}
-
-.active-block {
-  background-color: #1f2e3c;
-  font-weight: bold;
-  box-shadow: 0 0 6px #222;
-}
-</style>

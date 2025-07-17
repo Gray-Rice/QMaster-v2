@@ -5,9 +5,10 @@ const routes = [
   { path: '/', component: () => import('../views/home.vue') },
   { path: '/login', component: () => import('../views/login.vue') },
   { path: '/register', component: () => import('../views/register.vue') },
-  { path: '/admin/', meta: { requiresAuth: true, role: 'admin' }, component: () => import('../views/admindash.vue') },
-  { path: '/admin/subject', meta: { requiresAuth: true, role: 'admin' }, component: () => import('../views/admindash.vue') },
-  { path: '/user/', meta: { requiresAuth: true, role: 'user' }, component: () => import('../views/userdash.vue') },
+  { path: '/admin/', meta: { requiresAuth: true, role: 'admin' }, component: () => import('../views/admin/admindash.vue') },
+  { path: '/admin/subject', meta: { requiresAuth: true, role: 'admin' }, component: () => import('../views/admin/subjects.vue') },
+  { path: '/user/', meta: { requiresAuth: true, role: 'user' }, component: () => import('../views/user/userdash.vue') },
+  { path: '/search', meta: { requiresAuth: true }, component: () => import('../views/search.vue') },
   { path: '/logout', component: () => import('../views/logout.vue')}
 ]
 

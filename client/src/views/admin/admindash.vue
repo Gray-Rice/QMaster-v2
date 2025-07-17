@@ -8,5 +8,5 @@
 </template>
 
 <script setup>
-import AdminNavbar from '../components/admin-nav.vue'
+import AdminNavbar from '@/components/admin-nav.vue'
 </script>
