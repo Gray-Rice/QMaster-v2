@@ -1,7 +1,6 @@
 <template>
   <nav class="navbar navbar-dark fixed-top" style="background-color: #3b4f61;">
     <div class="container-fluid d-flex flex-wrap gap-3 justify-content-start">
-
       <!-- Static nav blocks with unique IDs -->
       <RouterLink id="nav-dashboard" to="/admin" class="nav-block">Dashboard</RouterLink>
       <RouterLink id="nav-user" to="/admin/user" class="nav-block">User</RouterLink>

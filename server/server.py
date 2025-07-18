@@ -153,10 +153,11 @@ class subject_api(Resource):
 
     @jwt_required()
     def post(self):
-        if current_user.role != "admin":
+        data = request.get_json()
+        role = jwt_role()
+        if role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
 
-        data = request.get_json()
         if not data:
             return {"error": "Missing JSON body"}, 400
 
@@ -170,13 +171,9 @@ class subject_api(Resource):
             return {"error": "All fields are required"}, 400
 
         if sub.add(sub_data):
-            return {
-                "message": f"{sub_data[0]}: \"{sub_data[1]}\" added successfully"
-            }, 201
+            return { "message": f"{sub_data[0]}: \"{sub_data[1]}\" added successfully"}, 201
         else:
-            return {
-                "error": f"{sub_data[0]}: \"{sub_data[1]}\" already exists"
-            }, 409
+            return {"error": f"{sub_data[0]}: \"{sub_data[1]}\" already exists"}, 409
 
     @jwt_required()
     def put(self):

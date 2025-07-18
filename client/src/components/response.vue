@@ -1,23 +1,27 @@
 <template>
-    <div v-if="messages.length" class="response mb-3">
-      <div
-        v-for="(message, index) in messages"
-        :key="index"
-        class="card mt-2 mb-2 shadow-lg rounded-3 text-center"
-        style="margin:auto; max-width: 60vw; min-width: fit-content;"
-      >
-        <p class="mt-3 mb-3">{{ message }}</p>
-      </div>
+  <div v-if="messages.length > 0" class="mt-3">
+    <div
+      v-for="(msg, index) in messages"
+      :key="index"
+      class="alert"
+      :class="{
+        'alert-success': msg.type === 'success',
+        'alert-danger': msg.type === 'error',
+        'alert-warning': msg.type === 'warn',
+        'alert-info': msg.type === 'info'
+      }"
+      role="alert"
+    >
+      {{ msg.text }}
     </div>
-  </template>
-  
-  <script setup>
-  defineProps({
-    messages: {
-      type: Array,
-      required: true,
-      default: () => []
-    }
-  })
-  </script>
-  
+  </div>
+</template>
+
+<script setup>
+defineProps({
+  messages: {
+    type: Array,
+    default: () => []
+  }
+});
+</script>
