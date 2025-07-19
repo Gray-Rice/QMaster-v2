@@ -2,7 +2,7 @@
   <div class="bg-layer"></div>
   <AdminNavbar />
     <div class="main_cont">
-      <Response :messages="messages" />
+      <Response :messages="messages" @clear="messages = []" />
       <!-- Subject display -->
       <div class="card mb-4 shadow-lg rounded-4 d-flex" style="margin:auto; max-width: 80vw;">
             <h3 class="mt-4 text-center">Subjects</h3>
@@ -10,7 +10,8 @@
                 <details v-for="subject in subjects" :key="subject.id" class="card mt-2 mb-2">
                 <summary>{{ subject.code }} - {{ subject.name }}</summary>
                 <div style="padding-left: 2%;">
-                    <p><strong>ID:</strong> {{ subject.id }}</p>
+                    <p><strong>Code:</strong> {{ subject.code }}</p>
+                    <p><strong>Name:</strong> {{ subject.name }}</p>
                     <p><strong>Description:</strong> {{ subject.description }}</p>
                 </div>
                 </details>
@@ -31,9 +32,9 @@
       <div class="card mb-4 shadow-lg rounded-4 d-flex" style="margin:auto; max-width: 80vw;">
         <h3 class="mt-4 text-center">Edit Subject</h3>
         <form @submit.prevent="edit_sub">
-          <sub_list :subjects="subjects" v-model:sid="selectedSubjectId" />
-          <input class="form-control mt-3" v-model="edit.name" placeholder="New Subject Name" required />
-          <input class="form-control mt-3" v-model="edit.description" placeholder="New Description" required />
+          <sub_list :subjects="subjects" v-model:sid="edit_sid" />
+          <input class="form-control mt-3" v-model="edit_val.subject" placeholder="New Subject Name" required />
+          <input class="form-control mt-3" v-model="edit_val.description" placeholder="New Description" required />
           <button class="btn btn-warning mt-3 mb-3" type="submit">Update</button>
         </form>
       </div>
@@ -42,102 +43,107 @@
       <div class="card mb-4 shadow-lg rounded-4 d-flex" style="margin:auto; max-width: 80vw;">
         <h3 class="mt-4 text-center">Delete Subject</h3>
         <form @submit.prevent="del_sub">
-          <sub_list :subjects="subjects" v-model:sid="selectedSubjectId" />
+          <sub_list :subjects="subjects" v-model:sid="del_sid" />
           <button class="btn btn-danger mt-3 mb-3" type="submit">Delete</button>
         </form>
       </div>
     </div>
-  </template>
+</template>
   
-  <script setup>
-  import { ref, onMounted } from 'vue'
-  import sub_list from '@/components/list/subject.vue'
+<script setup>
+import { ref, onMounted } from 'vue'
+import sub_list from '@/components/list/subject.vue'
 
+
+const subjects = ref([])
+const edit_sid = ref('')
+const del_sid = ref('')
+const messages = ref([])
+
+const new_sub = ref({ code: '', subject: '', description: '' })
+const edit_val = ref({ name: '', description: '' })
+
+onMounted(load_sub)
+
+async function load_sub() {
+  const res = await fetch('http://localhost:5000/api/subjects', {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`
+    },
+  });
+  const data = await res.json()
+  subjects.value = data.subjects || []
+}
   
-  const subjects = ref([])
-  const selectedSubjectId = ref('')
-  const messages = ref([])
-  
-  const new_sub = ref({ code: '', subject: '', description: '' })
-  const edit = ref({ name: '', description: '' })
-  
-  onMounted(fetchSubjects)
-  
-  async function fetchSubjects() {
-    const res = await fetch('http://localhost:5000/api/subjects', {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${localStorage.getItem('token')}`
-      },
-    });
-    const data = await res.json()
-    subjects.value = data.subjects || []
+async function add_sub() {
+  const res = await fetch('http://localhost:5000/api/subjects', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify(new_sub.value)
+  });
+
+  const data = await res.json()
+  if (!res.ok) {
+    messages.value = [{ type: 'error', text: data.error || 'Failed to add subject' }];
+    return;
   }
-  
-  async function add_sub() {
-    try {
-      const res = await fetch('http://localhost:5000/api/subjects', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify(new_sub.value)
-      });
+  messages.value = [{ type: 'success', text: data.message || 'Subject added' }];
+  load_sub();
+  new_sub.value = { code: '', subject: '', description: '' };
+}
 
-      const rawText = await res.clone().text();
-      let data;
-
-      try {
-        data = rawText ? JSON.parse(rawText) : {};
-      } catch (jsonErr) {
-        console.error('Invalid JSON from server:', rawText);
-        throw new Error('Invalid JSON response from server');
-      }
-
-      if (!res.ok) {
-        messages.value = [{ type: 'error', text: data.error || 'Failed to add subject' }];
-        return;
-      }
-
-      messages.value = [{ type: 'success', text: data.message || 'Subject added' }];
-      fetchSubjects(); // refresh list
-      new_sub.value = { code: '', subject: '', description: '' }; // reset form
-
-    } catch (err) {
-      console.error('add_sub() failed:', err);
-      messages.value = [{ type: 'error', text: err.message || 'Unexpected error occurred while adding subject.' }];
-    }
-  }
-
-
-  
-  async function edit_sub() {
-    const res = await fetch('/edit/subject', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        id: selectedSubjectId.value,
-        ...edit.value
-      })
+async function edit_sub() {
+  const res = await fetch('http://localhost:5000/api/subjects', {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify({
+      sub_id: edit_sid.value,
+      ...edit_val.value
     })
-    const data = await res.json()
-    messages.value = [data.message || 'Subject updated']
-    fetchSubjects()
+  })
+
+  const data = await res.json()
+
+  if (!res.ok) {
+    messages.value = [{ type: 'error', text: data.error || 'Failed to Edit subject' }];
+    return;
   }
+
+  messages.value = [{ type: 'success', text: data.message || 'Subject Edited' }];
+  load_sub();
+  edit_val.value = { subject: '', description: '' };
+  edit_sid.value = '';
+}
   
-  async function del_sub() {
-    if (!confirm('Are you sure you want to delete this subject?')) return
-  
-    const res = await fetch('/delete/subject', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: selectedSubjectId.value })
-    })
-    const data = await res.json()
-    messages.value = [data.message || 'Subject deleted']
-    fetchSubjects()
+async function del_sub() {
+  if (!confirm('Are you sure you want to delete this subject?')) return
+
+  const res = await fetch('http://localhost:5000/api/subjects', {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify({ sub_id: del_sid.value })
+  })
+  const data = await res.json()
+
+  if (!res.ok) {
+    messages.value = [{ type: 'error', text: data.error || 'Failed to Delete subject' }];
+    return;
   }
-  </script>
+
+  messages.value = [data.message || 'Subject deleted']
+  load_sub()
+  del_sid.value = '';
+}
+</script>
   

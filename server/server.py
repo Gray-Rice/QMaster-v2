@@ -89,10 +89,6 @@ def login():
         else:
             return jsonify({"error": "Wrong password"}), 401
     else:
-        # user = load_user(username)
-        # login_user(user)
-        # session["user"] = username
-        # return jsonify({"message": "Login successful", "username": username, "role": user.role}), 200
         role = dbm.get_role(username)
         atok = create_access_token(
             identity=username,
@@ -177,10 +173,11 @@ class subject_api(Resource):
 
     @jwt_required()
     def put(self):
-        if current_user.role != "admin":
+        data = request.get_json()
+        role = jwt_role()
+        if role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
 
-        data = request.get_json()
         if not data:
             return {"error": "Missing JSON body"}, 400
 
@@ -200,7 +197,9 @@ class subject_api(Resource):
 
     @jwt_required()
     def delete(self):
-        if current_user.role != "admin":
+        data = request.get_json()
+        role = jwt_role()
+        if role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
 
         data = request.get_json()

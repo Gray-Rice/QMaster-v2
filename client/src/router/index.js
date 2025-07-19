@@ -5,10 +5,10 @@ const routes = [
   { path: '/', component: () => import('../views/home.vue') },
   { path: '/login', component: () => import('../views/login.vue') },
   { path: '/register', component: () => import('../views/register.vue') },
-  { path: '/admin/', meta: { requiresAuth: true, role: 'admin' }, component: () => import('../views/admin/admindash.vue') },
-  { path: '/admin/subject', meta: { requiresAuth: true, role: 'admin' }, component: () => import('../views/admin/subjects.vue') },
-  { path: '/user/', meta: { requiresAuth: true, role: 'user' }, component: () => import('../views/user/userdash.vue') },
-  { path: '/search', meta: { requiresAuth: true }, component: () => import('../views/search.vue') },
+  { path: '/admin/', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/admindash.vue') },
+  { path: '/admin/subject', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/subjects.vue') },
+  { path: '/user/', meta: { protect: true, auth_level: 'user' }, component: () => import('../views/user/userdash.vue') },
+  { path: '/search', meta: { protect: true }, component: () => import('../views/search.vue') },
   { path: '/logout', component: () => import('../views/logout.vue')}
 ]
 
@@ -17,26 +17,38 @@ const router = createRouter({
   routes
 })
 
+function token_valid() {
+  const exp = localStorage.getItem('validity');
+  if (!exp) return false;
+  const current = Math.floor(Date.now() / 1500);
+  return current <= parseInt(exp);
+}
 
-// Route guard
+// Protoection
 router.beforeEach((to, from, next) => {
-  const requiresAuth = to.meta.requiresAuth
-  const expectedRole = to.meta.role
+  const np = ['/login', '/register']
+  const isnp = np.includes(to.path)
+  if (np) return next()
+
+  if (!token_valid()) {
+    return next('/login')
+  }
+
+  const protect = to.meta.protect
+  const req_level = to.meta.role
 
   const username = localStorage.getItem('username')
-  const role = localStorage.getItem('role')
-  
+  const auth_level = localStorage.getItem('auth_level')
 
-  if (requiresAuth) {
-    if (!username || !role) {
+  if (protect) {
+    if (!username || !auth_level) {
       return next('/login')
     }
 
-    if (expectedRole && role !== expectedRole) {
+    if (req_level && auth_level !== req_level) {
       return next('/') // add unauthorised page
     }
   }
-
   next()
 })
 

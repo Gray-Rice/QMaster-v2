@@ -17,7 +17,7 @@ class apitools():
             temp["id"] = i[0]
             temp["code"] = i[1]
             temp["name"] = i[2]
-            temp["decription"] = i[3]
+            temp["description"] = i[3]
             out.append(temp)
         return out
     

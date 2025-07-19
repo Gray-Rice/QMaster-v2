@@ -22,7 +22,7 @@ const select_sid = ref(props.sid)
 
 // Emit changes when select_sid updates
 watch(select_sid, (newVal) => {
-  emit('update:sid', newVal)
+  emit('update:sid', String(newVal))
 })
 
 // Keep select_sid in sync if prop changes externally

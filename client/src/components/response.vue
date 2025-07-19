@@ -1,4 +1,5 @@
 <template>
+  <div class="response_float">
   <div v-if="messages.length > 0" class="mt-3">
     <div
       v-for="(msg, index) in messages"
@@ -15,13 +16,42 @@
       {{ msg.text }}
     </div>
   </div>
+  </div>
 </template>
 
 <script setup>
-defineProps({
+import { watch } from 'vue'
+
+const props = defineProps({
   messages: {
     type: Array,
     default: () => []
   }
-});
+})
+
+const emit = defineEmits(['clear'])
+
+watch(
+  () => props.messages,
+  (newMessages) => {
+    if (newMessages.length > 0) {
+      setTimeout(() => emit('clear'), 1000)
+    }
+  }
+)
 </script>
+
+<style scoped>
+.response_float {
+  position: fixed;
+  top: 15vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 80vw;
+  width: max-content;
+}
+</style>
