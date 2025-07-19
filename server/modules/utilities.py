@@ -29,7 +29,7 @@ class apitools():
         for i in obj.get():
             temp = {}
             temp["id"] = i[0]
-            temp["subject"] = subswap(i[0])
+            temp["subject"] = subswap(i[1])
             temp["code"] = i[2]
             temp["name"] = i[3]
             temp["decription"] = i[4]

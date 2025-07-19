@@ -5,11 +5,18 @@ const routes = [
   { path: '/', component: () => import('../views/home.vue') },
   { path: '/login', component: () => import('../views/login.vue') },
   { path: '/register', component: () => import('../views/register.vue') },
+  { path: '/logout', component: () => import('../views/logout.vue')},
+  // Admin
   { path: '/admin/', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/admindash.vue') },
   { path: '/admin/subject', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/subjects.vue') },
+  { path: '/admin/chapter', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/chapters.vue') },
+  { path: '/admin/quiz', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/admindash.vue') },,
+  { path: '/admin/questions', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/admindash.vue') },
+  { path: '/admin/user', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/admindash.vue') },
+  // User
   { path: '/user/', meta: { protect: true, auth_level: 'user' }, component: () => import('../views/user/userdash.vue') },
   { path: '/search', meta: { protect: true }, component: () => import('../views/search.vue') },
-  { path: '/logout', component: () => import('../views/logout.vue')}
+  
 ]
 
 const router = createRouter({
@@ -27,8 +34,10 @@ function token_valid() {
 // Protoection
 router.beforeEach((to, from, next) => {
   const np = ['/login', '/register']
-  const isnp = np.includes(to.path)
-  if (np) return next()
+
+  if (np.includes(to.path)){
+    return next()
+  }
 
   if (!token_valid()) {
     return next('/login')
@@ -38,7 +47,7 @@ router.beforeEach((to, from, next) => {
   const req_level = to.meta.role
 
   const username = localStorage.getItem('username')
-  const auth_level = localStorage.getItem('auth_level')
+  const auth_level = localStorage.getItem('role')
 
   if (protect) {
     if (!username || !auth_level) {

@@ -37,7 +37,7 @@ else:
     print("Secrets Missing Exiting.....")
     exit()
 
-app.config["JWT_ACCESS_TOKEN_EXPIRES"] = datetime.timedelta(hours=1) # increase hours
+app.config["JWT_ACCESS_TOKEN_EXPIRES"] = datetime.timedelta(hours=24) # increase hours
 app.config["JWT_TOKEN_LOCATION"] = ["headers"]
 app.config["JWT_HEADER_NAME"] = "Authorization"  # default
 app.config["JWT_HEADER_TYPE"] = "Bearer"   
@@ -145,7 +145,7 @@ class subject_api(Resource):
         subjects = apitools.get_sub()
         if subjects:
             return {"subjects": subjects}, 200
-        return {"error": "No subjects found"}, 204
+        return {"error": "No subjects found"}, 404
 
     @jwt_required()
     def post(self):
@@ -213,15 +213,82 @@ class subject_api(Resource):
         else:
             return {"error": "Deletion failed"}, 400
 
+
 class chapter_api(Resource):
+    # @jwt_required
     def get(self):
-        token = request.headers.get("X-API-KEY")
-        if (not sec.check_token(token)):
-            return {"Error": "Unauthorized - Invalid or No API Key Provided"}, 401
         chapters = apitools.get_chap()
-        if (chapters):
-            return jsonify({"Chapters": chapters})
-        return {"Error": "No chapters found"}, 204
+        if chapters:
+            return {"chapters": chapters}, 200
+        return {"error": "No chapters found"}, 404
+    
+    @jwt_required()
+    def post(self):
+        data = request.get_json()
+        role = jwt_role()
+        
+        if role != "admin":
+            return {"error": "Unauthorized - Admin only"}, 403
+
+        if not data:
+            return {"error": "Missing JSON body"}, 400
+
+        chap_data = [
+            data.get("sid", "").strip(),
+            data.get("code", "").strip(),
+            data.get("chapter", "").strip(),
+            data.get("description").strip()
+        ]
+
+        if not all(chap_data):
+            return {"error": "All fields are required"}, 400
+
+        if chap.add(chap_data):
+            return { "message": f"{chap_data[0]}: \"{chap_data[1]}\" added successfully"}, 201
+        else:
+            return {"error": f"{chap_data[0]}: \"{chap_data[1]}\" already exists"}, 409
+
+    @jwt_required()
+    def put(self):
+        data = request.get_json()
+        role = jwt_role()
+        if role != "admin":
+            return {"error": "Unauthorized - Admin only"}, 403
+
+        if not data:
+            return {"error": "Missing JSON body"}, 400
+
+        up_data = [
+            data.get("chapter", "").strip(),
+            data.get("description", "").strip(),
+            data.get("chap_id", "").strip()
+        ]
+
+        if not all(up_data):
+            return {"error": "All fields are required"}, 400
+
+        if chap.update(up_data):
+            return {"message": "Chapter updated successfully"}, 200
+        else:
+            return {"error": "Update failed"}, 400
+
+    @jwt_required()
+    def delete(self):
+        data = request.get_json()
+        role = jwt_role()
+        if role != "admin":
+            return {"error": "Unauthorized - Admin only"}, 403
+
+        data = request.get_json()
+        if not data or "chap_id" not in data:
+            return {"error": "Missing chap_id"}, 400
+
+        chap_id = data["chap_id"].strip()
+
+        if chap.remove(chap_id):
+            return {"message": "Subject deleted successfully"}, 200
+        else:
+            return {"error": "Deletion failed"}, 400
         
 
 class quiz_api(Resource):
@@ -365,12 +432,6 @@ api.add_resource(score_api, "/api/scores")
 #         return "Error unauthorised <a href=/user>Go Back</a>"
 #     return render_template("admin/dashboard.html",user="Admin")
 
-# @app.route('/admin/api')
-# @jwt_required()  
-# def admin_api():
-#     if(current_user.role != "admin"):
-#         return "Error unauthorised"
-#     return render_template("admin/api.html",user="Admin",userlist=uobj.get(),admin_token=sec.get_token(0),tokenlist=sec.active_tokens())
 
 # @app.route('/admin/user')
 # @jwt_required()  
@@ -379,12 +440,6 @@ api.add_resource(score_api, "/api/scores")
 #         return "Error unauthorised"
 #     return render_template("admin/users.html",user="Admin",userlist=uobj.get())
 
-# @app.route('/admin/subject')
-# @jwt_required()  
-# def admin_subject():
-#     if(current_user.role != "admin"):
-#         return "Error unauthorised"
-#     return render_template("admin/subject.html",user="Admin",sublist=sub.get())
 
 # @app.route('/admin/quiz')
 # @jwt_required()  
@@ -513,47 +568,6 @@ api.add_resource(score_api, "/api/scores")
 #         session["quest_d"] = request.form.get("quest_id")
 #         return render_template("forms/quest/edit.html")
 
-# ############################################################ Subject paths
-# @app.route("/add/subject",methods=["POST"])
-# @jwt_required()
-# def add_subject():
-#     if(current_user.role != "admin"):
-#         return "<p>Error unauthorised</p>"
-#     sub_data = [
-#         request.form.get('code').strip(),
-#         request.form.get('subject').strip(),
-#         request.form.get('description').strip(),
-#     ]
-#     if(sub.add(sub_data)):
-#         message =  f"{sub_data[0]}:\"{sub_data[1]}\" added successfully"
-#     else:
-#         message =  f"{sub_data[0]}:\"{sub_data[1]}\" already exists"
-#     flash(message,"info")
-#     return redirect(url_for("admin_subject"))
-
-# @app.route("/edit/subject", methods=["POST"])
-# @jwt_required()
-# def edit_subject():
-#     up_data = [
-#         request.form.get("subject"),
-#         request.form.get("description"),
-#         request.form.get("sub_id")
-#     ]
-#     if(sub.update(up_data)):
-#         flash(f"Subject updated sucessfully","info")
-#     else:
-#         flash("Error try again","info")
-#     return redirect(url_for("admin_subject"))
-
-# @app.route("/delete/subject", methods=["POST"])
-# @jwt_required()
-# def rm_subject():
-#     sub_id = request.form.get("sub_id")
-#     if(sub.remove(sub_id)):
-#         flash(f"Subject deleted sucessfully","info")
-#     else:
-#         flash("Error try again","info")
-#     return redirect(url_for("admin_subject"))
 
 # ############################################################ Chapter Path
 
@@ -679,4 +693,4 @@ api.add_resource(score_api, "/api/scores")
 
 if __name__ == '__main__':
     sec.start_checkup()
-    app.run(host="0.0.0.0",debug=True)
+    app.run(debug=True)

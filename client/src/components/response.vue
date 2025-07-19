@@ -20,7 +20,7 @@
 </template>
 
 <script setup>
-import { watch } from 'vue'
+import { watch, ref, toRef } from 'vue'
 
 const props = defineProps({
   messages: {

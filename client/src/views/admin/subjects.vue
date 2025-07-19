@@ -1,5 +1,4 @@
 <template>
-  <div class="bg-layer"></div>
   <AdminNavbar />
     <div class="main_cont">
       <Response :messages="messages" @clear="messages = []" />
@@ -74,6 +73,10 @@ async function load_sub() {
     },
   });
   const data = await res.json()
+  if (!res.ok) {
+    messages.value = [{ type: 'error', text: data.error || data.msg || 'Failed to fetch subjects' }];
+    return;
+  }
   subjects.value = data.subjects || []
 }
   
@@ -89,7 +92,7 @@ async function add_sub() {
 
   const data = await res.json()
   if (!res.ok) {
-    messages.value = [{ type: 'error', text: data.error || 'Failed to add subject' }];
+    messages.value = [{ type: 'error', text: data.error || data.msg || 'Failed to add subject' }];
     return;
   }
   messages.value = [{ type: 'success', text: data.message || 'Subject added' }];
@@ -113,7 +116,7 @@ async function edit_sub() {
   const data = await res.json()
 
   if (!res.ok) {
-    messages.value = [{ type: 'error', text: data.error || 'Failed to Edit subject' }];
+    messages.value = [{ type: 'error', text: data.error || data.msg || 'Failed to Edit subject' }];
     return;
   }
 
