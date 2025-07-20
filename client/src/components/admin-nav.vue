@@ -26,7 +26,6 @@
 
     </div>
   </nav>
-  <div class="bg-layer"></div>
 </template>
 
 <script setup>

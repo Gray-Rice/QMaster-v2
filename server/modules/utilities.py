@@ -32,7 +32,7 @@ class apitools():
             temp["subject"] = subswap(i[1])
             temp["code"] = i[2]
             temp["name"] = i[3]
-            temp["decription"] = i[4]
+            temp["description"] = i[4]
             out.append(temp)
         return out
     
@@ -45,10 +45,10 @@ class apitools():
             temp["id"] = i[0]
             temp["chapter"],temp["subject"] = chapswap(i[1])
             temp["name"] = i[2]
-            temp["start_date"] = i[3]
-            temp["end_date"] = i[4]
-            temp["duration"] = i[5]
-            temp["decription"] = i[6]
+            temp["start"] = i[3]
+            temp["end"] = i[4]
+            temp["dur"] = i[5]
+            temp["description"] = i[6]
             out.append(temp)
         return out
 

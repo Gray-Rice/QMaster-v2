@@ -1,4 +1,5 @@
 <template>
+  <div class="bg-layer"></div>
   <div class="d-flex align-items-center" style="height: 100vh;">
     <div class="card shadow-lg rounded-4 text-center mx-auto" style="min-width: 30vh; background-color: #c2cfda; opacity: 0.6;">
       <div class="p-4">

@@ -10,7 +10,7 @@ const routes = [
   { path: '/admin/', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/admindash.vue') },
   { path: '/admin/subject', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/subjects.vue') },
   { path: '/admin/chapter', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/chapters.vue') },
-  { path: '/admin/quiz', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/admindash.vue') },,
+  { path: '/admin/quiz', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/quiz.vue') },,
   { path: '/admin/questions', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/admindash.vue') },
   { path: '/admin/user', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/admindash.vue') },
   // User

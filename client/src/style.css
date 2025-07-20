@@ -22,6 +22,11 @@
   filter: blur(2px);
 }
 
+
+body{
+    background-color: #dbe3e9;
+}
+
 .main_cont{
     margin: auto !important;
     padding: 2% !important;

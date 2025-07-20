@@ -33,8 +33,12 @@
         <!-- Edit Chapter -->
         <div class="card mb-4 shadow-lg rounded-4 d-flex" style="margin:auto; max-width: 80vw;">
             <h3 class="mt-4 text-center">Edit Chapter</h3>
-            <form @submit.prevent="edit_chap">
+            <!-- Chapter Selectiont -->
+            <form @submit.prevent="load_edit" id="load_edit" style="display: block;">
                 <chap_list :chapters="chapters" v-model:cid="edit_cid" />
+                <button class="btn btn-primary mt-3 mb-3" type="submit">Next</button>
+            </form>
+            <form @submit.prevent="edit_chap" id="edit_form" style="display: none;">
                 <input class="form-control mt-3" v-model="edit_val.chapter" placeholder="New Chapter Name" required />
                 <input class="form-control mt-3" v-model="edit_val.description" placeholder="New Description" required />
                 <button class="btn btn-warning mt-3 mb-3" type="submit">Update</button>
@@ -121,6 +125,19 @@ async function add_chap() {
     messages.value = [{ type: 'success', text: data.message || 'Chapter added' }];
     load_chap();
     new_chap.value = { code: '', chapter: '', description: '', sid: '' }
+}
+
+async function load_edit() {
+  const selected = chapters.value.find(c => c.id == edit_cid.value)
+  if (!selected) return
+  
+  edit_val.value.chapter = selected.name
+  edit_val.value.description = selected.description
+
+  const sel = document.getElementById('load_edit')
+  if (sel) sel.style.display = 'none'
+  const form = document.getElementById('edit_form')
+  if (form) form.style.display = 'block'
 }
 
 async function edit_chap() {

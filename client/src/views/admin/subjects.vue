@@ -30,8 +30,13 @@
       <!-- Edit Subject -->
       <div class="card mb-4 shadow-lg rounded-4 d-flex" style="margin:auto; max-width: 80vw;">
         <h3 class="mt-4 text-center">Edit Subject</h3>
-        <form @submit.prevent="edit_sub">
+        <!-- Subject Selectiont -->
+        <form @submit.prevent="load_edit" id="load_edit" style="display: block;">
           <sub_list :subjects="subjects" v-model:sid="edit_sid" />
+          <button class="btn btn-primary mt-3 mb-3" type="submit">Next</button>
+        </form>
+
+        <form @submit.prevent="edit_sub" id="edit_form" style="display: none;">
           <input class="form-control mt-3" v-model="edit_val.subject" placeholder="New Subject Name" required />
           <input class="form-control mt-3" v-model="edit_val.description" placeholder="New Description" required />
           <button class="btn btn-warning mt-3 mb-3" type="submit">Update</button>
@@ -50,7 +55,7 @@
 </template>
   
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import sub_list from '@/components/list/subject.vue'
 
 
@@ -98,6 +103,19 @@ async function add_sub() {
   messages.value = [{ type: 'success', text: data.message || 'Subject added' }];
   load_sub();
   new_sub.value = { code: '', subject: '', description: '' };
+}
+
+async function load_edit() {
+  const selected = subjects.value.find(s => s.id == edit_sid.value)
+  if (!selected) return
+  
+  edit_val.value.subject = selected.name
+  edit_val.value.description = selected.description
+
+  const sel = document.getElementById('load_edit')
+  if (sel) sel.style.display = 'none'
+  const form = document.getElementById('edit_form')
+  if (form) form.style.display = 'block'
 }
 
 async function edit_sub() {

@@ -215,7 +215,7 @@ class subject_api(Resource):
 
 
 class chapter_api(Resource):
-    # @jwt_required
+    @jwt_required()
     def get(self):
         chapters = apitools.get_chap()
         if chapters:
@@ -292,14 +292,84 @@ class chapter_api(Resource):
         
 
 class quiz_api(Resource):
+    @jwt_required()
     def get(self):
-        token = request.headers.get("X-API-KEY")
-        if (not sec.check_token(token)):
-            return {"Error": "Unauthorized - Invalid or No API Key Provided"}, 401
         quizzes = apitools.get_quiz()
-        if (quizzes):
-            return jsonify({"Quizzes":quizzes})
-        return {"Error": "No Quiz found"}, 204
+        if quizzes:
+            return {"quizzes": quizzes}, 200
+        return {"error": "No quizzes found"}, 404
+
+    @jwt_required()
+    def post(self):
+        data = request.get_json()
+        role = jwt_role()
+        
+        if role != "admin":
+            return {"error": "Unauthorized - Admin only"}, 403
+
+        if not data:
+            return {"error": "Missing JSON body"}, 400
+
+        quiz_data = [
+            data.get("cid", "").strip(),
+            data.get("quiz", "").strip(),
+            data.get("start", "").strip(),
+            data.get("end", "").strip(),
+            data.get("dur", ""),
+            data.get("description", "").strip()
+        ]
+
+        if not all(quiz_data):
+            return {"error": "All fields are required"}, 400
+
+        if quiz.add(quiz_data):
+            return {"message": f"{quiz_data[0]}: \"{quiz_data[1]}\" added successfully"}, 201
+        else:
+            return {"error": f"{quiz_data[0]}: \"{quiz_data[1]}\" already exists"}, 409
+
+    # @jwt_required()
+    # def put(self):
+    #     data = request.get_json()
+    #     role = jwt_role()
+        
+    #     if role != "admin":
+    #         return {"error": "Unauthorized - Admin only"}, 403
+
+    #     if not data:
+    #         return {"error": "Missing JSON body"}, 400
+
+    #     up_data = [
+    #         data.get("quiz", "").strip(),
+    #         data.get("description", "").strip(),
+    #         data.get("quiz_id", "").strip()
+    #     ]
+
+    #     if not all(up_data):
+    #         return {"error": "All fields are required"}, 400
+
+    #     if quiz.update(up_data):
+    #         return {"message": "Quiz updated successfully"}, 200
+    #     else:
+    #         return {"error": "Update failed"}, 400
+
+    # @jwt_required()
+    # def delete(self):
+    #     data = request.get_json()
+    #     role = jwt_role()
+        
+    #     if role != "admin":
+    #         return {"error": "Unauthorized - Admin only"}, 403
+
+    #     if not data or "quiz_id" not in data:
+    #         return {"error": "Missing quiz_id"}, 400
+
+    #     quiz_id = data["quiz_id"].strip()
+
+    #     if quiz.remove(quiz_id):
+    #         return {"message": "Quiz deleted successfully"}, 200
+    #     else:
+    #         return {"error": "Deletion failed"}, 400
+
         
 
 class score_api(Resource):

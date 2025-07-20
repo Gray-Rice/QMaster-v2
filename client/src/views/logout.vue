@@ -24,7 +24,7 @@ onMounted(() => {
   // Step 3: Redirect to login
   setTimeout(() => {
     router.push('/login')
-  }, 1500)
+  }, 1000)
 })
 </script>
   
