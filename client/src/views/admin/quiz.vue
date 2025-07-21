@@ -40,10 +40,19 @@
         <!-- Edit Quiz -->
         <div class="card mb-4 shadow-lg rounded-4 d-flex" style="margin:auto; max-width: 80vw;">
             <h3 class="mt-4 text-center">Edit Quiz</h3>
-            <form @submit.prevent="edit_quiz">
-                <quiz_list_list :quizzes="quizzes" v-model:qid="edit_qid" />
+
+            <form @submit.prevent="load_edit" id="load_edit" style="display: block;">
+                <quiz_list :quizzes="quizzes" v-model:qid="edit_qid" />
+                <button class="btn btn-primary mt-3 mb-3" type="submit">Next</button>
+            </form>
+
+            <form @submit.prevent="edit_quiz" id="edit_form" style="display: none;">
                 <input class="form-control mt-3" v-model="edit_val.quiz" placeholder="New Quiz Name" required />
                 <input class="form-control mt-3" v-model="edit_val.description" placeholder="New Description" required />
+                <label style="padding-top: 1%;padding-left: 1%;font-weight: bold;">Fill Date and Time</label>
+                <input class="form-control mt-3" type="datetime-local" v-model="edit_val.start" required>
+                <input class="form-control mt-3" type="datetime-local" v-model="edit_val.end" required>
+                <input class="form-control mt-3" type="number" v-model="edit_val.dur" placeholder="Quiz Duration (Minutes)" required>
                 <button class="btn btn-warning mt-3 mb-3" type="submit">Update</button>
             </form>
         </div>
@@ -71,7 +80,7 @@ const quizzes = ref([])
 
 const new_quiz = ref({ quiz:'', description:'', cid:'', start:'', end:'', dur:'' })
 const edit_qid = ref('')
-const edit_val = ref({ quiz: '', description: '' })
+const edit_val = ref({ quiz:'', description:'', start:'', end:'', dur:'' })
 const del_qid = ref('')
 
 onMounted(load_quiz)
@@ -129,6 +138,22 @@ async function add_quiz() {
     new_quiz.value = {quiz:'', description:'', cid:'', start:'', end:'', dur:'' }
 }
 
+async function load_edit() {
+    const selected = quizzes.value.find(q => q.id == edit_qid.value)
+    if (!selected) return
+  
+    edit_val.value.quiz = selected.name
+    edit_val.value.description = selected.description
+    edit_val.value.start = selected.start
+    edit_val.value.end = selected.end
+    edit_val.value.dur = selected.dur
+
+    const sel = document.getElementById('load_edit')
+    if (sel) sel.style.display = 'none'
+    const form = document.getElementById('edit_form')
+    if (form) form.style.display = 'block'
+}
+
 async function edit_quiz() {
     const res = await fetch('http://localhost:5000/api/quiz', {
         method: 'PUT',
@@ -150,8 +175,11 @@ async function edit_quiz() {
 
     messages.value = [{ type: 'success', text: data.message || 'Quiz Edited' }];
     load_quiz();
-    edit_val.value = { quiz: '', description: '' };
     edit_qid.value = '';
+    const sel = document.getElementById('load_edit')
+    if (sel) sel.style.display = 'block'
+    const form = document.getElementById('edit_form')
+    if (form) form.style.display = 'none'
 }
 
 async function del_quiz() {

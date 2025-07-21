@@ -327,48 +327,51 @@ class quiz_api(Resource):
         else:
             return {"error": f"{quiz_data[0]}: \"{quiz_data[1]}\" already exists"}, 409
 
-    # @jwt_required()
-    # def put(self):
-    #     data = request.get_json()
-    #     role = jwt_role()
+    @jwt_required()
+    def put(self):
+        data = request.get_json()
+        role = jwt_role()
         
-    #     if role != "admin":
-    #         return {"error": "Unauthorized - Admin only"}, 403
+        if role != "admin":
+            return {"error": "Unauthorized - Admin only"}, 403
 
-    #     if not data:
-    #         return {"error": "Missing JSON body"}, 400
+        if not data:
+            return {"error": "Missing JSON body"}, 400
 
-    #     up_data = [
-    #         data.get("quiz", "").strip(),
-    #         data.get("description", "").strip(),
-    #         data.get("quiz_id", "").strip()
-    #     ]
+        up_data = [
+            data.get("quiz", "").strip(),
+            data.get("start", "").strip(),
+            data.get("end", "").strip(),
+            data.get("dur", "").strip(),
+            data.get("description", "").strip(),
+            data.get("quiz_id", "").strip()
+        ]
 
-    #     if not all(up_data):
-    #         return {"error": "All fields are required"}, 400
+        if not all(up_data):
+            return {"error": "All fields are required"}, 400
 
-    #     if quiz.update(up_data):
-    #         return {"message": "Quiz updated successfully"}, 200
-    #     else:
-    #         return {"error": "Update failed"}, 400
+        if quiz.update(up_data):
+            return {"message": "Quiz updated successfully"}, 200
+        else:
+            return {"error": "Update failed"}, 400
 
-    # @jwt_required()
-    # def delete(self):
-    #     data = request.get_json()
-    #     role = jwt_role()
+    @jwt_required()
+    def delete(self):
+        data = request.get_json()
+        role = jwt_role()
         
-    #     if role != "admin":
-    #         return {"error": "Unauthorized - Admin only"}, 403
+        if role != "admin":
+            return {"error": "Unauthorized - Admin only"}, 403
 
-    #     if not data or "quiz_id" not in data:
-    #         return {"error": "Missing quiz_id"}, 400
+        if not data or "quiz_id" not in data:
+            return {"error": "Missing quiz_id"}, 400
 
-    #     quiz_id = data["quiz_id"].strip()
+        quiz_id = data["quiz_id"].strip()
 
-    #     if quiz.remove(quiz_id):
-    #         return {"message": "Quiz deleted successfully"}, 200
-    #     else:
-    #         return {"error": "Deletion failed"}, 400
+        if quiz.remove(quiz_id):
+            return {"message": "Quiz deleted successfully"}, 200
+        else:
+            return {"error": "Deletion failed"}, 400
 
         
 

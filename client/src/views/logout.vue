@@ -14,14 +14,9 @@ const redirecting = ref(false)
 const router = useRouter()
 
 onMounted(() => {
-  // Step 1: Clear auth data
   localStorage.clear()
-
-  // Step 2: Update message
   message.value = 'Logout successful'
   redirecting.value = true
-
-  // Step 3: Redirect to login
   setTimeout(() => {
     router.push('/login')
   }, 1000)

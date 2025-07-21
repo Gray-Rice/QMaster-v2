@@ -231,7 +231,7 @@ class quiz:
         with sqlite3.connect("data/instance.db") as con:
             cur = con.cursor()
             try:
-                con.execute("UPDATE Quiz SET name = ?, quiz_date = ?,duration = ? WHERE id = ?",up_data)
+                con.execute("UPDATE Quiz SET name = ?, start_date = ?, end_date = ?,duration = ?, description = ? WHERE id = ?",up_data)
                 con.commit()
                 return True
             except Exception as e:

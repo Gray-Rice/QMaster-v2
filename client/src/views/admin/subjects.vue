@@ -140,8 +140,11 @@ async function edit_sub() {
 
   messages.value = [{ type: 'success', text: data.message || 'Subject Edited' }];
   load_sub();
-  edit_val.value = { subject: '', description: '' };
   edit_sid.value = '';
+  const sel = document.getElementById('load_edit')
+    if (sel) sel.style.display = 'block'
+    const form = document.getElementById('edit_form')
+    if (form) form.style.display = 'none'
 }
   
 async function del_sub() {
