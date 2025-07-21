@@ -53,6 +53,29 @@ class apitools():
         return out
 
     @staticmethod
+    def get_questions():
+        obj = dbm.questions()
+        quiz = dbm.quiz()
+        out = {}
+
+        for i in obj.get():
+            res = process_quest(list(i))
+            res.extend(quizswap(res[1]))
+
+            if res[5] not in out.keys():
+                out[res[5]] = []
+            
+            temp = {}
+            temp["id"] = res[0]
+            temp["qstatement"] = res[2]
+            temp["options"] = res[3]
+            temp["copt"] = i[4]
+
+            out[res[5]].append(temp)
+
+        return out
+
+    @staticmethod
     def get_score():
         obj = dbm.score()
         out = {}

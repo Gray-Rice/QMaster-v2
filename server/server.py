@@ -373,7 +373,67 @@ class quiz_api(Resource):
         else:
             return {"error": "Deletion failed"}, 400
 
-        
+
+class question_api(Resource):
+    # @jwt_required()
+    def get(self):
+        quest = apitools.get_questions()  # ← Provide this function
+        if not quest:
+            return {"error": "No questions found"}, 404
+        return {"questions": quest}, 200
+
+    @jwt_required()
+    def put(self):
+        """
+        Edit a question. Requires admin role.
+        Expected JSON: {
+          "quest_id": "123",
+          "qstatement": "New statement",
+          "options": ["opt1", "opt2", "opt3", "opt4"],
+          "copt": 2
+        }
+        """
+        if jwt_role() != "admin":
+            return {"error": "Unauthorized - Admin only"}, 403
+
+        data = request.get_json()
+        if not data:
+            return {"error": "Missing JSON body"}, 400
+
+        quest_id = data.get("quest_id")
+        qstatement = data.get("qstatement", "").strip()
+        options = data.get("options", [])
+        copt = data.get("copt")
+
+        if not all([quest_id, qstatement]) or len(options) < 2 or not isinstance(copt, int):
+            return {"error": "Incomplete data"}, 400
+
+        update_data = [qstatement, *options[:4], copt, quest_id]
+
+        if quest.update(update_data):
+            return {"message": "Question updated successfully"}, 200
+        else:
+            return {"error": "Failed to update question"}, 500
+
+    @jwt_required()
+    def delete(self):
+        """
+        Delete a question. Requires admin role.
+        Expected JSON: { "quest_id": "123" }
+        """
+        if jwt_role() != "admin":
+            return {"error": "Unauthorized - Admin only"}, 403
+
+        data = request.get_json()
+        quest_id = data.get("quest_id")
+        if not quest_id:
+            return {"error": "Missing quest_id"}, 400
+
+        if quest.remove(quest_id):
+            return {"message": "Question deleted successfully"}, 200
+        else:
+            return {"error": "Failed to delete question"}, 500
+       
 
 class score_api(Resource):
     def get(self):
@@ -389,6 +449,7 @@ class score_api(Resource):
 api.add_resource(subject_api, "/api/subjects")
 api.add_resource(chapter_api, "/api/chapters")
 api.add_resource(quiz_api, "/api/quiz")
+api.add_resource(question_api, '/api/questions')
 api.add_resource(score_api, "/api/scores")
 
 
