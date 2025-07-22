@@ -377,7 +377,7 @@ class quiz_api(Resource):
 class question_api(Resource):
     # @jwt_required()
     def get(self):
-        quest = apitools.get_questions()  # ← Provide this function
+        quest = apitools.get_questions()
         if not quest:
             return {"error": "No questions found"}, 404
         return {"questions": quest}, 200

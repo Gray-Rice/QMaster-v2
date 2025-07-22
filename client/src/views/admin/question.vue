@@ -7,10 +7,10 @@
     <div class="card mb-4 shadow-lg rounded-4 d-flex" style="margin:auto; max-width: 80vw;">
       <h3 class="mt-4 text-center">All Questions (Grouped by Quiz)</h3>
       <div class="p-3">
-        <details v-for="(qset, quiz) in groupedQuestions" :key="quiz" class="card mt-2 mb-2">
+        <details v-for="(quests, quiz) in questions" :key="quiz" class="card mt-2 mb-2">
           <summary><strong>{{ quiz }}</strong></summary>
           <ul class="list-group list-group-flush">
-            <li class="list-group-item" v-for="(q, index) in qset" :key="q.id">
+            <li class="list-group-item" v-for="(q, index) in quests" :key="q.id">
               <p><strong>Q{{ index + 1 }}:</strong> {{ q.qstatement }}</p>
               <ul>
                 <li v-for="(opt, i) in q.options" :key="i">Option {{ i + 1 }}: {{ opt }}</li>
@@ -25,9 +25,9 @@
     <!-- Add Questions Button -->
     <div class="card mb-4 shadow-lg rounded-4 d-flex" style="margin:auto; max-width: 80vw;">
       <h3 class="mt-4 mb-3 text-center">Add Questions</h3>
-      <form @submit.prevent="showAddForm = true">
+      <form @submit.prevent="add_form">
         <quiz_list :quizzes="quizzes" v-model:qid="add_quiz" />
-        <input type="number" v-model.number="numQuestions" class="form-control mt-3" placeholder="No. of Questions" required />
+        <input type="number" v-model.number="quest_count" class="form-control mt-3" placeholder="No. of Questions" required />
         <button type="submit" class="mt-3 mb-3 btn" style="background-color: #3b4f61; color: white;">Add Questions</button>
       </form>
     </div>
@@ -35,13 +35,13 @@
     <!-- Add Questions Popup Modal -->
     <div v-if="showAddForm" class="popup-overlay">
       <div class="popup-form">
-        <h5 class="text-center">Enter {{ numQuestions }} Questions</h5>
-        <form @submit.prevent="submitQuestions">
-          <div v-for="n in numQuestions" :key="n" class="form-control mb-3">
+        <h5 class="text-center">Enter {{ quest_count }} Questions</h5>
+        <form @submit.prevent="submit_quests">
+          <div v-for="n in quest_count" :key="n" class="form-control mb-3">
             <h6>Question {{ n }}</h6>
-            <input class="form-control mb-1" v-model="questions[n - 1].qstatement" placeholder="Question Statement" required />
-            <input v-for="i in 4" :key="i" class="form-control mb-1" v-model="questions[n - 1].options[i - 1]" :placeholder="`Option ${i}`" :required="i < 3" />
-            <input type="number" class="form-control mb-1" v-model.number="questions[n - 1].copt" placeholder="Correct Option (1-4)" required max="4" />
+            <input class="form-control mb-1" v-model="new_quests[n - 1].qstatement" placeholder="Question Statement" required />
+            <input v-for="i in 4" :key="i" class="form-control mb-1" v-model="new_quests[n - 1].options[i - 1]" :placeholder="`Option ${i}`" :required="i < 3" />
+            <input type="number" class="form-control mb-1" v-model.number="new_quests[n - 1].copt" placeholder="Correct Option (1-4)" required max="4" />
           </div>
           <div class="d-flex justify-content-between">
             <button class="btn btn-secondary" @click.prevent="showAddForm = false">Cancel</button>
@@ -90,20 +90,34 @@ const messages = ref([])
 const add_quiz = ref('')
 const edit_quiz = ref('')
 const del_quiz = ref('')
-const numQuestions = ref(1)
+const quest_count = ref('')
 const showAddForm = ref(false)
-const questions = ref([])
 const editQuestions = ref([])
 const delQuestions = ref([])
-const groupedQuestions = ref({})
+
+const new_quests = ref([])
+const questions = ref({})
 
 const quizzes = ref([])
 
 
-onMounted(load_quest())
+onMounted(load_quest)
 
 async function load_quest() {
     load_quiz()
+    const res = await fetch('http://localhost:5000/api/questions  ', {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`
+        },
+    });
+    const data = await res.json()
+    if (!res.ok) {
+        messages.value = [{ type: 'error', text: data.error || data.msg || 'Failed to fetch quizzes' }];
+        return;
+    }
+    questions.value = data.questions || {}
 }
 
 async function load_quiz() {
@@ -122,15 +136,23 @@ async function load_quiz() {
     quizzes.value = data.quizzes || []
 }
 
-watch(numQuestions, (newVal) => {
-  questions.value = Array.from({ length: newVal }, () => ({
+// watch(quest_count, (newVal) => {
+//   questions.value = Array.from({ length: newVal }, () => ({
+//     qstatement: '',
+//     options: ['', '', '', ''],
+//     copt: 1
+//   }))
+// })
+async function add_form(){
+  new_quests.value = Array.from({ length: quest_count.value }, () => ({
     qstatement: '',
     options: ['', '', '', ''],
     copt: 1
   }))
-})
+  showAddForm.value = true;
+}
 
-async function submitQuestions() {
+async function submit_quests() {
   try {
     const res = await fetch(`/api/questions/add`, {
       method: 'POST',
