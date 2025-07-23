@@ -124,13 +124,13 @@ def search():
 ################################################################### API
 
 class subject_api(Resource):
-    endpoint = "subjects"
+    end_res = "subjects"
 
     @jwt_required()
     @rate_limit()
     @redis_cache()
     def get(self):
-        time.sleep(2)
+        print(self.endpoint)
         subjects = apitools.get_sub()
         if subjects:
             return {"subjects": subjects}
@@ -141,7 +141,6 @@ class subject_api(Resource):
         role = jwt_role()
         if role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
-
         data = request.get_json()
         if not data:
             return {"error": "Missing JSON body"}, 400
@@ -156,6 +155,7 @@ class subject_api(Resource):
             return {"error": "All fields are required"}, 400
 
         if sub.add(sub_data):
+            inval_cache(self.end_res)
             return { "message": f"{sub_data[0]}: \"{sub_data[1]}\" added successfully"}, 201
         else:
             return {"error": f"{sub_data[0]}: \"{sub_data[1]}\" already exists"}, 409
@@ -180,6 +180,7 @@ class subject_api(Resource):
             return {"error": "All fields are required"}, 400
 
         if sub.update(up_data):
+            inval_cache(self.end_res)
             return {"message": "Subject updated successfully"}, 200
         else:
             return {"error": "Update failed"}, 400
@@ -197,12 +198,15 @@ class subject_api(Resource):
         sub_id = data["sub_id"].strip()
 
         if sub.remove(sub_id):
+            inval_cache(self.end_res)
             return {"message": "Subject deleted successfully"}, 200
         else:
             return {"error": "Deletion failed"}, 400
 
 
 class chapter_api(Resource):
+    end_res = "chapters"
+
     @jwt_required()
     @rate_limit()
     @redis_cache()
@@ -233,6 +237,7 @@ class chapter_api(Resource):
             return {"error": "All fields are required"}, 400
 
         if chap.add(chap_data):
+            inval_cache(self.end_res)
             return { "message": f"{chap_data[0]}: \"{chap_data[1]}\" added successfully"}, 201
         else:
             return {"error": f"{chap_data[0]}: \"{chap_data[1]}\" already exists"}, 409
@@ -257,6 +262,7 @@ class chapter_api(Resource):
             return {"error": "All fields are required"}, 400
 
         if chap.update(up_data):
+            inval_cache(self.end_res)
             return {"message": "Chapter updated successfully"}, 200
         else:
             return {"error": "Update failed"}, 400
@@ -274,12 +280,15 @@ class chapter_api(Resource):
         chap_id = data["chap_id"].strip()
 
         if chap.remove(chap_id):
+            inval_cache(self.end_res)
             return {"message": "Subject deleted successfully"}, 200
         else:
             return {"error": "Deletion failed"}, 400
         
 
 class quiz_api(Resource):
+    end_res = "quiz"
+
     @jwt_required()
     @rate_limit()
     @redis_cache()
@@ -313,6 +322,7 @@ class quiz_api(Resource):
             return {"error": "All fields are required"}, 400
 
         if quiz.add(quiz_data):
+            inval_cache(self.end_res)
             return {"message": f"{quiz_data[0]}: \"{quiz_data[1]}\" added successfully"}, 201
         else:
             return {"error": f"{quiz_data[0]}: \"{quiz_data[1]}\" already exists"}, 409
@@ -340,6 +350,7 @@ class quiz_api(Resource):
             return {"error": "All fields are required"}, 400
 
         if quiz.update(up_data):
+            inval_cache(self.end_res)
             return {"message": "Quiz updated successfully"}, 200
         else:
             return {"error": "Update failed"}, 400
@@ -357,12 +368,15 @@ class quiz_api(Resource):
         quiz_id = data["quiz_id"].strip()
 
         if quiz.remove(quiz_id):
+            inval_cache(self.end_res)
             return {"message": "Quiz deleted successfully"}, 200
         else:
             return {"error": "Deletion failed"}, 400
 
 
 class question_api(Resource):
+    end_res = "questions"
+
     @jwt_required()
     @rate_limit()
     @redis_cache()
@@ -418,6 +432,7 @@ class question_api(Resource):
             qdata.append(temp)
 
         if quest.add(qdata):
+            inval_cache(self.end_res)
             return {"message": "Questions added successfully"}, 200
         else:
             return {"error": f"Failed to add question {idx+1}"}, 500
@@ -445,6 +460,7 @@ class question_api(Resource):
         updata = [qstatement, *options[:4], copt, quest_id]
 
         if quest.update(updata):
+            inval_cache(self.end_res)
             return {"message": "Question updated successfully"}, 200
         else:
             return {"error": "Failed to update question"}, 500
@@ -464,6 +480,7 @@ class question_api(Resource):
             return {"error": "Missing quest_id"}, 400
 
         if quest.remove(quest_id):
+            inval_cache(self.end_res)
             return {"message": "Question deleted successfully"}, 200
         else:
             return {"error": "Failed to delete question"}, 500
@@ -651,8 +668,6 @@ api.add_resource(user_api,"/api/users")
 #     elif(reqtype == "edit"):
 #         session["quest_d"] = request.form.get("quest_id")
 #         return render_template("forms/quest/edit.html")
-
-
 
 
 if __name__ == '__main__':
