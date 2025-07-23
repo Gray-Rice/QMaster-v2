@@ -2,10 +2,13 @@ from flask import Flask, request, render_template, redirect, url_for, flash, jso
 from flask_restful import Resource, Api
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity, get_jwt
+from flask_caching import Cache
 from ast import literal_eval
 import os
 import datetime
 import sys
+import redis
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -18,6 +21,7 @@ import modules.dbmanage as dbm
 import modules.security as sec
 import modules.utilities as util
 from modules.utilities import apitools
+from modules.caching import *
 
 uobj = dbm.users()
 sub = dbm.subject()
@@ -46,31 +50,11 @@ jwt = JWTManager(app)
 CORS(app)
 api = Api(app)
 
-# JWT error handlers
-# @jwt.unauthorized_loader
-# def missing_token(error_msg):
-#     return jsonify(error="Authorization token required"), 401
-
-# @jwt.invalid_token_loader
-# def invalid_token(error_msg):
-#     return jsonify(error="Invalid token"), 422
-
-# @jwt.expired_token_loader
-# def expired_token(jwt_header, jwt_payload):
-#     return jsonify(error="Token has expired"), 401
+init_redis(host='localhost', port=6379, db=0)
 
 # JWT Role Extraction code
 def jwt_role():
-    # try:
-    #     verify_jwt_in_request()
-    #     identity = get_jwt_identity()
-    #     print(identity)
-    #     return identity
-    # except Exception as e:
-    #     print(str(e))
-    #     return None
     return get_jwt().get("role") 
-
 
 
 @app.route("/login", methods=["POST"])
@@ -140,11 +124,16 @@ def search():
 ################################################################### API
 
 class subject_api(Resource):
+    endpoint = "subjects"
+
     @jwt_required()
+    @rate_limit()
+    @redis_cache()
     def get(self):
+        time.sleep(2)
         subjects = apitools.get_sub()
         if subjects:
-            return {"subjects": subjects}, 200
+            return {"subjects": subjects}
         return {"error": "No subjects found"}, 404
 
     @jwt_required()
@@ -215,10 +204,12 @@ class subject_api(Resource):
 
 class chapter_api(Resource):
     @jwt_required()
+    @rate_limit()
+    @redis_cache()
     def get(self):
         chapters = apitools.get_chap()
         if chapters:
-            return {"chapters": chapters}, 200
+            return {"chapters": chapters}
         return {"error": "No chapters found"}, 404
     
     @jwt_required()
@@ -290,6 +281,8 @@ class chapter_api(Resource):
 
 class quiz_api(Resource):
     @jwt_required()
+    @rate_limit()
+    @redis_cache()
     def get(self):
         quizzes = apitools.get_quiz()
         if quizzes:
@@ -371,6 +364,8 @@ class quiz_api(Resource):
 
 class question_api(Resource):
     @jwt_required()
+    @rate_limit()
+    @redis_cache()
     def get(self):
         quest = apitools.get_questions()
         if not quest:
@@ -476,6 +471,8 @@ class question_api(Resource):
 
 class user_api(Resource):
     @jwt_required()
+    @rate_limit()
+    @redis_cache()
     def get(self):
         role = jwt_role()
         if role != "admin":
