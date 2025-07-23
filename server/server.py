@@ -474,6 +474,20 @@ class question_api(Resource):
             return {"error": "Failed to delete question"}, 500
        
 
+class user_api(Resource):
+    @jwt_required()
+    def get(self):
+        role = jwt_role()
+        if role != "admin":
+            return {"error": "Unauthorized - Admin only"}, 403
+
+        users = apitools.get_users()
+        if not users:
+            return {"error": "No questions found"}, 404
+        return {"users": users}, 200
+
+
+
 class score_api(Resource):
     def get(self):
         token = request.headers.get("X-API-KEY")
@@ -490,6 +504,7 @@ api.add_resource(chapter_api, "/api/chapters")
 api.add_resource(quiz_api, "/api/quiz")
 api.add_resource(question_api, '/api/questions')
 api.add_resource(score_api, "/api/scores")
+api.add_resource(user_api,"/api/users")
 
 
 ################################################################### Protected Routes

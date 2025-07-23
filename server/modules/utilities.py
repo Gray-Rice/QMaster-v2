@@ -9,6 +9,20 @@ def valid_mail(mail):
 
 class apitools():
     @staticmethod
+    def get_users():
+        obj = dbm.users()
+        out = []
+        for i in obj.get():
+            temp = {}
+            temp["id"] = i[0]
+            temp["username"] = i[1]
+            temp["fullname"] = i[2]
+            temp["qualification"] = i[3]
+            temp["dob"] = i[4]
+            out.append(temp)
+        return out
+
+    @staticmethod
     def get_sub():
         obj = dbm.subject()
         out = []
