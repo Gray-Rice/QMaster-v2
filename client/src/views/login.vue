@@ -60,7 +60,6 @@ const handleLogin = async () => {
     localStorage.setItem('token', data.token)
 
     const payload = JSON.parse(atob(data.token.split('.')[1]))
-    console.log(payload)
     localStorage.setItem('validity', payload.exp);
     localStorage.setItem('username', payload.sub)
     localStorage.setItem('role', payload.role)

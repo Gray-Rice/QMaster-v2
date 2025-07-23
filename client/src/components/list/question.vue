@@ -1,56 +1,25 @@
+<!-- Question List -->
 <template>
-  <div class="p-3">
-    <div v-if="questions.length === 0" class="text-center text-muted">
-      No questions available.
-    </div>
-
-    <details v-for="(q, index) in questions" :key="q.id" class="card mt-2 mb-2">
-      <summary><strong>Question {{ index + 1 }}</strong>: {{ q.qstatement }}</summary>
-      <div class="p-3">
-        <div v-for="(opt, i) in q.options" :key="i">
-          <p><strong>Option {{ i + 1 }}:</strong> {{ opt }}</p>
-        </div>
-        <p><strong>Correct Option:</strong> {{ q.copt }}</p>
-
-        <div v-if="editable" class="mt-3">
-          <button class="btn btn-warning btn-sm me-2" @click="$emit('edit', q)">Edit</button>
-        </div>
-
-        <div v-if="deletable" class="mt-2">
-          <button class="btn btn-danger btn-sm" @click="$emit('delete', q.id)">Delete</button>
-        </div>
-      </div>
-    </details>
-  </div>
+  <select class="form-select mt-3" v-model="quid" required>
+    <option value="" disabled>Select a Question</option>
+    <option v-for="question in questions" :key="question.id" :value="question.id">
+      {{ question.qstatement }}
+    </option>
+  </select>
 </template>
 
 <script setup>
+import { ref, watch } from 'vue'
+
 const props = defineProps({
-  questions: {
-    type: Array,
-    required: true
-  },
-  editable: {
-    type: Boolean,
-    default: false
-  },
-  deletable: {
-    type: Boolean,
-    default: false
-  }
+  questions: Array,
+  quid: String
 })
 
-defineEmits(['edit', 'delete'])
-</script>
+const emit = defineEmits(['update:quid'])
 
-<style scoped>
-details {
-  background-color: #f8f9fa;
-  border-radius: 0.5rem;
-  padding: 1rem;
-}
-summary {
-  cursor: pointer;
-  font-size: 1.1rem;
-}
-</style>
+const quid = ref(props.quid)
+
+watch(() => props.quid, (val) => quid.value = val)
+watch(quid, (val) => emit('update:quid', String(val)))
+</script>

@@ -295,6 +295,7 @@ class questions:
                 cur.execute("DELETE FROM Questions WHERE id = ?", (qid,))
                 con.commit()
                 print(f"Question '{qid}' deleted successfully.")
+                return True
             except Exception as e:
                 print("Exception : "+str(e))
                 return False

@@ -13,7 +13,9 @@
             <li class="list-group-item" v-for="(q, index) in quests" :key="q.id">
               <p><strong>Q{{ index + 1 }}:</strong> {{ q.qstatement }}</p>
               <ul>
-                <li v-for="(opt, i) in q.options" :key="i">Option {{ i + 1 }}: {{ opt }}</li>
+                <li v-for="(opt, i) in q.options.filter(o => o && o !== '')" :key="i" >
+                  Option {{ i + 1 }}: {{ opt }}
+                </li>
               </ul>
               <p><strong>Correct Option:</strong> {{ q.copt }}</p>
             </li>
@@ -32,7 +34,7 @@
       </form>
     </div>
 
-    <!-- Add Questions Popup Modal -->
+    <!-- Add Questions Popup  -->
     <div v-if="showAddForm" class="popup-overlay">
       <div class="popup-form">
         <h5 class="text-center">Enter {{ quest_count }} Questions</h5>
@@ -54,24 +56,37 @@
     <!-- Edit Questions -->
     <div class="card mb-4 shadow-lg rounded-4 d-flex" style="margin:auto; max-width: 80vw;">
       <h3 class="mt-4 mb-3 text-center">Edit Questions</h3>
-      <form @submit.prevent="fetchQuestions('edit')">
-        <quiz_list :quizzes="quizzes" v-model:qid="edit_quiz" />
-        <button type="submit" class="mt-3 mb-3 btn submit-btn">Fetch Questions</button>
+      <form @submit.prevent="fetch_edit()">
+        <quiz_list :quizzes="quizzes" v-model:qid="edit_qid" />
+        <button type="submit" class="mt-3 mb-3 btn submit-btn">Next</button>
       </form>
-      <div v-if="editQuestions.length">
-        <quest_list :questions="edit_quest" :editable="true" />
+      <div v-if="edit_quests.length">
+        <form @submit.prevent="load_edit" id="load_edit" style="display: block;">
+            <quest_list :questions="edit_quests" v-model:quid="edit_quid" />
+            <button class="btn submit-btn mt-3 mb-3" type="submit">Edit</button>
+        </form>
+        <form @submit.prevent="edit_quest" id="edit_form" style="display: none;">
+            <input class="form-control mt-3" v-model="edit_val.qstatement" placeholder="New Statement" required />
+            <input v-for="i in 4" :key="i" class="form-control mt-3" v-model="edit_val.options[i - 1]" :placeholder="`Option ${i}`" :required="i <= 2" />
+            <label>Correct Option (1-4):</label>
+            <input  type="number" class="form-control" v-model.number="edit_val.copt" placeholder="Enter option number (1-4)" min="1" max="4" required />
+            <button class="btn btn-warning mt-3 mb-3" type="submit">Update</button>
+        </form>
       </div>
     </div>
 
     <!-- Delete Questions -->
     <div class="card mb-4 shadow-lg rounded-4 d-flex" style="margin:auto; max-width: 80vw;">
       <h3 class="mt-4 mb-3 text-center">Delete Questions</h3>
-      <form @submit.prevent="fetchQuestions('delete')">
-        <quiz_list :quizzes="quizzes" v-model:qid="del_quiz" />
+      <form @submit.prevent="fetch_del()">
+        <quiz_list :quizzes="quizzes" v-model:qid="del_qid" />
         <button type="submit" class="mt-3 mb-3 btn submit-btn">Fetch Questions</button>
       </form>
-      <div v-if="delQuestions.length">
-        <quest_list :questions="del_quest" :editable="false" :deletable="true" />
+      <div v-if="del_quests.length">
+        <form @submit.prevent="del_quest" id="load_edit" style="display: block;">
+            <quest_list :questions="del_quests" v-model:quid="del_quid" />
+            <button class="btn btn-danger mt-3 mb-3" type="submit">Delete</button>
+        </form>
       </div>
     </div>
 
@@ -88,18 +103,27 @@ import quest_list from '@/components/list/question.vue'
 
 const messages = ref([])
 const add_quiz = ref('')
-const edit_quiz = ref('')
-const del_quiz = ref('')
+const select_qid = ref('')
 const quest_count = ref('')
 const showAddForm = ref(false)
-const editQuestions = ref([])
-const delQuestions = ref([])
+const edit_quests = ref([])
+const del_quests = ref([])
 
 const new_quests = ref([])
 const questions = ref({})
 
 const quizzes = ref([])
 
+const edit_qid = ref('')
+const edit_quid = ref('')
+const edit_val = ref({ 
+    qstatement: '', 
+    options: ['', '', '', ''], 
+    copt: null
+})
+
+const del_qid = ref('')
+const del_quid = ref('')
 
 onMounted(load_quest)
 
@@ -136,13 +160,6 @@ async function load_quiz() {
     quizzes.value = data.quizzes || []
 }
 
-// watch(quest_count, (newVal) => {
-//   questions.value = Array.from({ length: newVal }, () => ({
-//     qstatement: '',
-//     options: ['', '', '', ''],
-//     copt: 1
-//   }))
-// })
 async function add_form(){
   new_quests.value = Array.from({ length: quest_count.value }, () => ({
     qstatement: '',
@@ -154,15 +171,15 @@ async function add_form(){
 
 async function submit_quests() {
   try {
-    const res = await fetch(`/api/questions/add`, {
+    const res = await fetch(`http://localhost:5000/api/questions`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${localStorage.getItem('token')}`
       },
       body: JSON.stringify({
-        quiz_id: selectedQuizId.value,
-        questions: questions.value
+        quiz_id: add_quiz.value,
+        questions: new_quests.value
       })
     })
     const data = await res.json()
@@ -175,22 +192,103 @@ async function submit_quests() {
   } catch (err) {
     messages.value = [{ type: 'error', text: 'Unexpected error while submitting questions.' }]
   }
+  add_quiz.value = ''
+  quest_count.value = ''
+  load_quest()
 }
 
-async function fetchQuestions(mode) {
-  try {
-    const res = await fetch(`/api/questions/by-quiz/${selectedQuizId.value}`)
-    const data = await res.json()
-    if (data.error) {
-      messages.value = [{ type: 'error', text: data.error }]
-      return
-    }
-    if (mode === 'edit') editQuestions.value = data.Questions
-    else if (mode === 'delete') delQuestions.value = data.Questions
-  } catch (e) {
-    messages.value = [{ type: 'error', text: 'Failed to fetch questions' }]
+async function fetch_edit() {
+  const quiz = quizzes.value.find(q => q.id == edit_qid.value);
+  if (!quiz) {
+    messages.value = [{ type: 'error', text: 'Selected quiz not found.' }];
+    return;
   }
+  const quizName = quiz.name;
+  const data = questions.value[quizName];
+  edit_quests.value = data;
 }
+
+async function fetch_del() {
+  const quiz = quizzes.value.find(q => q.id == del_qid.value);
+  if (!quiz) {
+    messages.value = [{ type: 'error', text: 'Selected quiz not found.' }];
+    return;
+  }
+  const quizName = quiz.name;
+  const data = questions.value[quizName];
+  del_quests.value = data;
+}
+
+async function load_edit() {
+  const selected = edit_quests.value.find(q => q.id == edit_quid.value)
+  if (!selected) return
+  
+  edit_val.value.qstatement = selected.qstatement
+  edit_val.value.options = selected.options || ['', '', '', '']
+  edit_val.value.copt = selected.copt || null
+
+  const sel = document.getElementById('load_edit')
+  if (sel) sel.style.display = 'none'
+  const form = document.getElementById('edit_form')
+  if (form) form.style.display = 'block'
+}
+
+async function edit_quest() {
+    const res = await fetch('http://localhost:5000/api/questions', {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({
+        quest_id: edit_quid.value,
+        ...edit_val.value
+        })
+    })
+
+    const data = await res.json()
+
+    if (!res.ok) {
+        messages.value = [{ type: 'error', text: data.error || data.msg || 'Failed to Edit question' }];
+        return;
+    }
+
+    messages.value = [{ type: 'success', text: data.message || 'Question Edited' }]
+    load_quest();
+    edit_quid.value = ''
+    edit_qid.value = ''
+    edit_quests.value = []
+    const sel = document.getElementById('load_edit')
+    if (sel) sel.style.display = 'block'
+    const form = document.getElementById('edit_form')
+    if (form) form.style.display = 'none'
+}
+
+async function del_quest() {
+    if (!confirm('Are you sure you want to delete this question?')) return
+
+    const res = await fetch('http://localhost:5000/api/questions', {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ quest_id: del_quid.value })
+    })
+    const data = await res.json()
+
+    if (!res.ok) {
+        messages.value = [{ type: 'error', text: data.error || 'Failed to Delete question' }];
+        return;
+    }
+
+    messages.value = [{ type: 'success', text: data.message || 'Question Deleted' }];
+    del_qid.value = '';
+    del_quid.value = '';
+    del_quests.value = []
+    load_quest()
+}
+
 </script>
 
 <style scoped>

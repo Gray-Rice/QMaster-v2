@@ -149,11 +149,11 @@ class subject_api(Resource):
 
     @jwt_required()
     def post(self):
-        data = request.get_json()
         role = jwt_role()
         if role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
 
+        data = request.get_json()
         if not data:
             return {"error": "Missing JSON body"}, 400
 
@@ -173,11 +173,11 @@ class subject_api(Resource):
 
     @jwt_required()
     def put(self):
-        data = request.get_json()
         role = jwt_role()
         if role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
 
+        data = request.get_json()
         if not data:
             return {"error": "Missing JSON body"}, 400
 
@@ -197,7 +197,6 @@ class subject_api(Resource):
 
     @jwt_required()
     def delete(self):
-        data = request.get_json()
         role = jwt_role()
         if role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
@@ -224,12 +223,11 @@ class chapter_api(Resource):
     
     @jwt_required()
     def post(self):
-        data = request.get_json()
         role = jwt_role()
-        
         if role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
-
+        
+        data = request.get_json()
         if not data:
             return {"error": "Missing JSON body"}, 400
 
@@ -250,11 +248,11 @@ class chapter_api(Resource):
 
     @jwt_required()
     def put(self):
-        data = request.get_json()
         role = jwt_role()
         if role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
 
+        data = request.get_json()
         if not data:
             return {"error": "Missing JSON body"}, 400
 
@@ -274,7 +272,6 @@ class chapter_api(Resource):
 
     @jwt_required()
     def delete(self):
-        data = request.get_json()
         role = jwt_role()
         if role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
@@ -301,12 +298,12 @@ class quiz_api(Resource):
 
     @jwt_required()
     def post(self):
-        data = request.get_json()
         role = jwt_role()
         
         if role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
-
+        
+        data = request.get_json()
         if not data:
             return {"error": "Missing JSON body"}, 400
 
@@ -329,12 +326,11 @@ class quiz_api(Resource):
 
     @jwt_required()
     def put(self):
-        data = request.get_json()
         role = jwt_role()
-        
         if role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
 
+        data = request.get_json()
         if not data:
             return {"error": "Missing JSON body"}, 400
 
@@ -357,12 +353,11 @@ class quiz_api(Resource):
 
     @jwt_required()
     def delete(self):
-        data = request.get_json()
         role = jwt_role()
-        
         if role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
 
+        data = request.get_json()
         if not data or "quiz_id" not in data:
             return {"error": "Missing quiz_id"}, 400
 
@@ -375,7 +370,7 @@ class quiz_api(Resource):
 
 
 class question_api(Resource):
-    # @jwt_required()
+    @jwt_required()
     def get(self):
         quest = apitools.get_questions()
         if not quest:
@@ -383,19 +378,63 @@ class question_api(Resource):
         return {"questions": quest}, 200
 
     @jwt_required()
-    def put(self):
-        """
-        Edit a question. Requires admin role.
-        Expected JSON: {
-          "quest_id": "123",
-          "qstatement": "New statement",
-          "options": ["opt1", "opt2", "opt3", "opt4"],
-          "copt": 2
-        }
-        """
-        if jwt_role() != "admin":
+    def post(self):
+        role = jwt_role()
+        
+        if role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
 
+        data = request.get_json()
+        if not data:
+            return {"error": "Missing JSON body"}, 400
+
+        quiz_id = data.get("quiz_id")
+        questions = data.get("questions")
+
+        if not quiz_id or not isinstance(questions, list) or not questions:
+            return {"error": "quiz_id and questions are required"}, 400
+
+        qdata = []
+
+        for idx, q in enumerate(questions):
+            qstatement = q.get("qstatement", "").strip()
+            options = q.get("options", [])
+            copt = q.get("copt")
+
+            if not qstatement:
+                return {"error": f"Question {idx+1} missing statement"}, 400
+            if len(options) < 4:
+                return {"error": f"Question {idx+1} must have 4 options (use empty strings for unused)"}, 400
+            if not options[0].strip() or not options[1].strip():
+                return {"error": f"Question {idx+1} requires at least 2 non-empty options"}, 400
+            if copt not in [1, 2, 3, 4]:
+                return {"error": f"Question {idx+1} has invalid correct option (must be 1–4)"}, 400
+
+            temp = [
+                quiz_id,
+                qstatement.capitalize(),
+                options[0].strip().capitalize(),
+                options[1].strip().capitalize(),
+                options[2].strip().capitalize() if options[2] else "",
+                options[3].strip().capitalize() if options[3] else "",
+                copt
+            ]
+
+            qdata.append(temp)
+
+        if quest.add(qdata):
+            return {"message": "Questions added successfully"}, 200
+        else:
+            return {"error": f"Failed to add question {idx+1}"}, 500
+        
+
+
+    @jwt_required()
+    def put(self):
+        role = jwt_role()
+        if role != "admin":
+            return {"error": "Unauthorized - Admin only"}, 403
+        
         data = request.get_json()
         if not data:
             return {"error": "Missing JSON body"}, 400
@@ -408,23 +447,23 @@ class question_api(Resource):
         if not all([quest_id, qstatement]) or len(options) < 2 or not isinstance(copt, int):
             return {"error": "Incomplete data"}, 400
 
-        update_data = [qstatement, *options[:4], copt, quest_id]
+        updata = [qstatement, *options[:4], copt, quest_id]
 
-        if quest.update(update_data):
+        if quest.update(updata):
             return {"message": "Question updated successfully"}, 200
         else:
             return {"error": "Failed to update question"}, 500
 
     @jwt_required()
     def delete(self):
-        """
-        Delete a question. Requires admin role.
-        Expected JSON: { "quest_id": "123" }
-        """
-        if jwt_role() != "admin":
+        role = jwt_role()
+        if role != "admin":
             return {"error": "Unauthorized - Admin only"}, 403
-
+        
         data = request.get_json()
+        if not data:
+            return {"error": "Missing JSON body"}, 400
+
         quest_id = data.get("quest_id")
         if not quest_id:
             return {"error": "Missing quest_id"}, 400

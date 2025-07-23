@@ -25,8 +25,8 @@
       <p><strong>Question:</strong> {{ data[2] }}</p>
       <div>
         <p><strong>Options:</strong></p>
-        <p v-for="(opt, index) in data[3]" :key="index" v-if="opt">
-          <strong>{{ index + 1 }}.</strong> {{ opt }}
+        <p v-for="(opt, i) in data[3].filter(o => o && o !== '')" :key="i">
+          <strong>{{ i + 1 }}.</strong> {{ opt }}
         </p>
         <p v-if="isAdmin"><strong>Answer:</strong> {{ data[4] }}</p>
       </div>

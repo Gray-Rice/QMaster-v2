@@ -69,7 +69,7 @@ class apitools():
             temp["id"] = res[0]
             temp["qstatement"] = res[2]
             temp["options"] = res[3]
-            temp["copt"] = i[4]
+            temp["copt"] = res[4]
 
             out[res[5]].append(temp)
 
