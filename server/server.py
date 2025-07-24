@@ -670,15 +670,12 @@ api.add_resource(user_api,"/api/users")
 #         session["quest_d"] = request.form.get("quest_id")
 #         return render_template("forms/quest/edit.html")
 
-<<<<<<< HEAD
-=======
 #### Cache invalidator
 @app.route("/inval/<string:end>")
 def inval(end):
     inval_cache(end)
     return {"msg":"ok"}
 
->>>>>>> f0ec47a (Added User Dashboard)
 
 if __name__ == '__main__':
     sec.start_checkup()
