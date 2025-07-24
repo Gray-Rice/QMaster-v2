@@ -6,6 +6,7 @@
         <div class="card mb-4 shadow-lg rounded-4 d-flex" style="margin:auto; max-width: 80vw;">
             <h3 class="mt-4 text-center">Chapters</h3>
                 <div class="p-3">
+                    <div v-if="chapters.length === 0" class="text-muted text-center">No Chapters found.</div>
                     <details v-for="chapter in chapters" :key="chapter.id" class="card mt-2 mb-2">
                         <summary>{{ chapter.code }} - {{ chapter.name }} ({{ chapter.subject }})</summary>
                         <div style="padding-left: 2%;">

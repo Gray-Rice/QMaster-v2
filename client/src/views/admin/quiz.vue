@@ -7,6 +7,7 @@
         <div class="card mb-4 shadow-lg rounded-4 d-flex" style="margin:auto; max-width: 80vw;">
             <h3 class="mt-4 text-center">Quizzes</h3>
             <div class="p-3">
+                <div v-if="quizzes.length === 0" class="text-muted text-center">No quizzes found.</div>
                 <details v-for="quiz in quizzes" :key="quiz.id" class="card mt-2 mb-2">
                     <summary>{{ quiz.name }} - {{ quiz.chapter }}</summary>
                     <div style="padding-left: 2%;">

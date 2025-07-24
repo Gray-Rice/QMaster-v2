@@ -71,7 +71,11 @@ def redis_cache(expire=600):
         return wrapper
     return decorator
 
+<<<<<<< HEAD
 def rate_limit(limit=50, window=60):
+=======
+def rate_limit(limit=100, window=60):
+>>>>>>> f0ec47a (Added User Dashboard)
     def decorator(func):
         @wraps(func)
         def wrapper(*args, **kwargs):

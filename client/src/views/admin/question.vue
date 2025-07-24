@@ -7,6 +7,7 @@
     <div class="card mb-4 shadow-lg rounded-4 d-flex" style="margin:auto; max-width: 80vw;">
       <h3 class="mt-4 text-center">All Questions (Grouped by Quiz)</h3>
       <div class="p-3">
+        <div v-if="questions.length === 0" class="text-muted text-center">No questions found.</div>
         <details v-for="(quests, quiz) in questions" :key="quiz" class="card mt-2 mb-2">
           <summary><strong>{{ quiz }}</strong></summary>
           <ul class="list-group list-group-flush">
@@ -103,7 +104,6 @@ import quest_list from '@/components/list/question.vue'
 
 const messages = ref([])
 const add_quiz = ref('')
-const select_qid = ref('')
 const quest_count = ref('')
 const showAddForm = ref(false)
 const edit_quests = ref([])

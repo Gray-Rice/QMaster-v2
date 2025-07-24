@@ -4,8 +4,9 @@
         <Response :messages="messages" @clear="messages = []" />
             <!-- User details -->
             <div class="card mb-4 shadow-lg rounded-4 d-flex" style="margin:auto; max-width: 80vw;">
-                <h3 class="mt-4 text-center">Chapters</h3>
+                <h3 class="mt-4 text-center">Users</h3>
                     <div class="p-3">
+                      <div v-if="users.length === 0" class="text-muted text-center">No Users found.</div>
                         <details v-for="user in users" :key="user.id" class="card mt-2 mb-2">
                             <summary> {{ user.username }} ({{ user.fullname}})</summary>
                             <div style="padding-left: 2%;">

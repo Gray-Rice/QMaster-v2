@@ -4,11 +4,8 @@ from flask_cors import CORS
 from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity, get_jwt
 from flask_caching import Cache
 from ast import literal_eval
-import os
-import datetime
-import sys
-import redis
-import time
+
+import os, datetime, sys, redis, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -16,19 +13,22 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 script_dir = os.path.dirname(os.path.abspath(__file__))
 os.chdir(script_dir)
 
-# User-defined modules
+# custom modules
 import modules.dbmanage as dbm
 import modules.security as sec
 import modules.utilities as util
+
 from modules.utilities import apitools
 from modules.caching import *
 
+# Database objects
 uobj = dbm.users()
 sub = dbm.subject()
 chap = dbm.chapter()
 quiz = dbm.quiz()
 quest = dbm.questions()
 sco = dbm.score()
+
 
 ######## START
 
@@ -295,7 +295,7 @@ class quiz_api(Resource):
     def get(self):
         quizzes = apitools.get_quiz()
         if quizzes:
-            return {"quizzes": quizzes}, 200
+            return {"quizzes": quizzes}
         return {"error": "No quizzes found"}, 404
 
     @jwt_required()
@@ -382,9 +382,10 @@ class question_api(Resource):
     @redis_cache()
     def get(self):
         quest = apitools.get_questions()
-        if not quest:
-            return {"error": "No questions found"}, 404
-        return {"questions": quest}, 200
+        if quest:
+            return {"questions": quest}
+        return {"error": "No questions found"}, 404
+        
 
     @jwt_required()
     def post(self):
@@ -669,6 +670,15 @@ api.add_resource(user_api,"/api/users")
 #         session["quest_d"] = request.form.get("quest_id")
 #         return render_template("forms/quest/edit.html")
 
+<<<<<<< HEAD
+=======
+#### Cache invalidator
+@app.route("/inval/<string:end>")
+def inval(end):
+    inval_cache(end)
+    return {"msg":"ok"}
+
+>>>>>>> f0ec47a (Added User Dashboard)
 
 if __name__ == '__main__':
     sec.start_checkup()
