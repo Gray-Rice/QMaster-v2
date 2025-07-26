@@ -585,16 +585,6 @@ def store_quiz(quiz_id):
 #     else:
 #         return "Error ocured try again"
 
-# ############################################################ User Path
-# @app.route('/user/')
-# @jwt_required()  
-# def user_dashboard():
-#     user = session["user"]
-#     q = util.timegate([ list(x) for x in  quiz.get()])
-#     q = util.parse_name(q)
-#     print(q)
-#     return render_template("user/dashboard.html",user=user["fname"],sublist=sub.get(),quizlist=q)
-
 @app.route('/quiz/<int:quiz_id>', methods=["GET","OPTIONS"])
 @jwt_required() 
 def user_quiz(quiz_id):
