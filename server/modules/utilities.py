@@ -63,6 +63,7 @@ class apitools():
             temp["end"] = i[4]
             temp["dur"] = i[5]
             temp["description"] = i[6]
+            temp["val"] = timegate(temp)
             out.append(temp)
         return out
 
@@ -75,18 +76,14 @@ class apitools():
         for i in obj.get():
             res = process_quest(list(i))
             res.extend(quizswap(res[1]))
-
             if res[5] not in out.keys():
                 out[res[5]] = []
-            
             temp = {}
             temp["id"] = res[0]
             temp["qstatement"] = res[2]
             temp["options"] = res[3]
             temp["copt"] = res[4]
-
             out[res[5]].append(temp)
-
         return out
 
     @staticmethod
@@ -110,6 +107,22 @@ class apitools():
         return out
 
 
+def qq_list(quiz_id):
+    obj = dbm.questions()
+    quiz = dbm.quiz()
+    out = []
+
+    for i in obj.get():
+        res = process_quest(list(i))
+        res.extend(quizswap(res[1]))
+        temp = {}
+        temp["id"] = res[0]
+        temp["qstatement"] = res[2]
+        temp["options"] = res[3]
+        temp["copt"] = res[4]
+        out.append(temp)
+    return out
+
 def parse_name(q):
     chap = dbm.chapter()
     sub = dbm.subject()
@@ -119,14 +132,12 @@ def parse_name(q):
         i[1] = chap.name(i[1])
     return q
 
-def timegate(qlist):
+def timegate(temp):
     # [1, 1, 'Quiz1', '2025-03-01 09:00', '2025-03-14 12:59', '1', 'Introduction to quiz system']
     cur = datetime.now()
-    for i in qlist:
-        start = datetime.strptime(i[3], "%Y-%m-%d %H:%M")
-        end = datetime.strptime(i[4], "%Y-%m-%d %H:%M")
-        i.append( cur >= start and cur <= end )
-    return qlist
+    start = datetime.strptime(temp["start"], "%Y-%m-%dT%H:%M")
+    end = datetime.strptime(temp["end"], "%Y-%m-%dT%H:%M")
+    return ( cur >= start and cur <= end )
 
 def userswap(id):
     obj = dbm.users()

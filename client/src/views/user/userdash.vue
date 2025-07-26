@@ -42,7 +42,7 @@
               <p class="mb-2"><strong>Description:</strong> {{ quiz.description }}</p>
 
               <!-- Quiz Availability Check using quiz.is_active -->
-              <div v-if="quiz.is_active" class="mb-2">
+              <div v-if="quiz.val" class="mb-2">
                 <a :href="`/user/quiz/${quiz.id}`" class="btn btn-primary">Goto Quiz</a>
               </div>
               <div v-else class="mb-2">

@@ -46,8 +46,8 @@ app.config["JWT_TOKEN_LOCATION"] = ["headers"]
 app.config["JWT_HEADER_NAME"] = "Authorization"  # default
 app.config["JWT_HEADER_TYPE"] = "Bearer"   
 
+CORS(app, supports_credentials=True)
 jwt = JWTManager(app)
-CORS(app)
 api = Api(app)
 
 init_redis(host='localhost', port=6379, db=0)
@@ -130,7 +130,6 @@ class subject_api(Resource):
     @rate_limit()
     @redis_cache()
     def get(self):
-        print(self.endpoint)
         subjects = apitools.get_sub()
         if subjects:
             return {"subjects": subjects}
@@ -592,83 +591,16 @@ api.add_resource(user_api,"/api/users")
 #     print(q)
 #     return render_template("user/dashboard.html",user=user["fname"],sublist=sub.get(),quizlist=q)
 
-# @app.route('/user/quiz/<int:quiz_id>')
-# @jwt_required() 
-# def user_quiz(quiz_id):
-#     dur = int(quiz.get(quiz_id=quiz_id)[0][5]) * 60 
-#     qlist,ans = util.strip_ans(quest.get(quiz_id))
-#     session["quiz_con"] = [qlist,ans]
-#     return render_template("user/quiz.html",user=session["user"],qlist=qlist,quiz_id=quiz_id,dur=dur)
+@app.route('/quiz/<int:quiz_id>', methods=["GET","OPTIONS"])
+@jwt_required() 
+def user_quiz(quiz_id):
+    dur = 30 # int(quiz.get(quiz_id=quiz_id)[0][5]) * 60 
+    qlist = util.qq_list(quiz_id)
+    if(qlist):
+        return {"questions": qlist,"dur": dur}
+    else:
+        return {"msg":"Quiz not found"},404
 
-
-
-
-# ############################################################ Questions
-
-# @app.route('/add/questions/',methods=["GET","POST"])
-# @jwt_required()  
-# def add_question():
-#     if(current_user.role != "admin"):
-#         return "Error unauthorised"
-#     quest_d = session["quest_d"]
-#     if request.method == "POST":
-#         quiz_id = quest_d[0]
-#         n = quest_d[1]
-#         quest_data = []
-#         for i in range (0,n):
-#             temp = [ quiz_id,request.form.get(f'qstatement_{i}').strip().capitalize()]
-#             for j in range(0,4):
-#                 temp.append( request.form.get(f'opt{i}_{j}').strip().capitalize() )
-#             temp.append( int(request.form.get(f'copt_{i}')) )
-#             quest_data.append(temp)
-#         if(quest.add(quest_data)):
-#             mesg = "Successfully added questions"
-#         else:
-#             mesg = "Error Try again"
-#         flash(mesg,"info")
-#         return redirect(url_for("admin_question"))
-#     return render_template("forms/quest/add.html",n=quest_d[1])
-
-# @app.route('/edit/question',methods=["POST"])
-# @jwt_required()
-# def edit_quest():
-#     up_data = [ request.form.get('qstatement').strip(),]
-#     for j in range(0,4):
-#         up_data.append( request.form.get(f'opt{j}').strip() )
-#     up_data.extend( [int(request.form.get(f'copt')), session["quest_d"] ] )
-#     if(quest.update(up_data)):
-#         flash(f"Question updated sucessfully","info")
-#     else:
-#         flash("Error try again","info")
-#     return redirect(url_for("admin_question"))
-
-# @app.route("/delete/question", methods=["POST"])
-# @jwt_required()
-# def del_quest():
-#     quest_id = request.form.get("quest_id")
-#     if(quest.remove(quest_id)):
-#         flash(f"Question deleted sucessfully","info")
-#     else:
-#         flash("Error try again","info")
-#     return redirect(url_for("admin_question"))
-
-# @app.route("/get/quest",methods=["POST"])
-# def get_quest():
-#     reqtype = request.form.get("reqtype")
-#     if(reqtype == "add"):
-#         session["quest_d"] = [
-#         request.form.get("quiz_id"),
-#         int(request.form.get("n")),
-#         ]
-#         return redirect(url_for("add_question"))
-
-#     elif(reqtype == "edit-temp"):
-#         return render_template("forms/quest/temp_edit.html",questlist=quest.get(request.form.get("quiz_id")))
-#     elif(reqtype == "del"):
-#         return render_template("forms/quest/delete.html",questlist=quest.get(request.form.get("quiz_id")))
-#     elif(reqtype == "edit"):
-#         session["quest_d"] = request.form.get("quest_id")
-#         return render_template("forms/quest/edit.html")
 
 #### Cache invalidator
 @app.route("/inval/<string:end>")

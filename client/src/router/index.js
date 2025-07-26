@@ -15,6 +15,7 @@ const routes = [
   { path: '/admin/user', meta: { protect: true, auth_level: 'admin' }, component: () => import('../views/admin/users.vue') },
   // User
   { path: '/user/', meta: { protect: true, auth_level: 'user' }, component: () => import('../views/user/userdash.vue') },
+  { path: '/user/quiz/:quiz_id', meta: { protect: true, auth_level: 'user' }, component: () => import('../views/user/quiz.vue') },
   { path: '/search', meta: { protect: true }, component: () => import('../views/search.vue') },
   
 ]
