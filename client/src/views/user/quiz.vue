@@ -19,7 +19,7 @@
             <label class="mt-1">Options:</label><br />
             <div class="mb-2" style="padding-left: 1%;">
               <div v-for="option in q.options.filter(o => o && o !== '')" :key="option">
-                <input type="radio" :name="q[0]" :value="option" v-model="answers[q[0]]" /> {{ option }}
+                <input type="radio" :name="q[0]" :value="option" v-model="answers[q.id]" /> {{ option }}
               </div>
             </div>
           </fieldset>
@@ -63,8 +63,11 @@ async function fetch_quiz() {
     });
     const data = await res.json()
     qlist.value = data.questions || []
-    duration.value = data.dur || 300
+    duration.value = data.dur
     time_left.value = +localStorage.getItem('time_left') || duration.value
+    for(const q of qlist.value){
+        answers.value[q.id] = ''
+    }
 }
 
 const start_timer = () => {
@@ -88,7 +91,10 @@ const submit_quiz = async () => {
     const res = await fetch(`http://localhost:5000/score/save/${quiz_id}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(answers.value)
+      body: JSON.stringify({
+        answers: answers.value,
+        username: username
+      }),
     })
 
     const data = await res.json()

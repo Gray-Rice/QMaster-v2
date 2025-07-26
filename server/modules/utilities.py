@@ -123,6 +123,22 @@ def qq_list(quiz_id):
         out.append(temp)
     return out
 
+def qq_ans(quiz_id):
+    obj = dbm.questions()
+    quiz = dbm.quiz()
+    out = {}
+    for i in obj.get():
+        res = process_quest(list(i))
+        res.extend(quizswap(res[1]))
+        if res[0] not in out.keys():
+            out[res[0]] = []
+        temp = {}
+        temp["qstatement"] = res[2]
+        temp["options"] = res[3]
+        temp["copt"] = res[4]
+        out[res[0]].append(temp)
+    return out
+
 def parse_name(q):
     chap = dbm.chapter()
     sub = dbm.subject()
@@ -166,14 +182,6 @@ def process_quest(q,rm=False):
     q.extend([opt,copt])
     return q
 
-def strip_ans(qlist):
-    qs = []
-    ans = {}
-    for i in qlist:
-        quest = process_quest(list(i),True)[:-1]
-        qs.append( quest )
-        ans[i[0]] = quest[-1][i[-1]-1]
-    return qs,ans
 
 def check(key,data,strict=False):
     for x in data:

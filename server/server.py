@@ -554,30 +554,34 @@ api.add_resource(user_api,"/api/users")
 #         alist=None
 #     return render_template("score/attempts.html",alist=alist,user=session["user"]["fname"])
 
-# @app.route('/score/save/<int:quiz_id>/',methods=['POST'])
+@app.route('/score/save/<int:quiz_id>',methods=['POST'])
 # @jwt_required() 
-# def store_quiz(quiz_id):
-#     user_id = session["user"]["id"]
-#     qlist,akey = session["quiz_con"]
-#     uans = {}
-#     report = {}
-#     score = 0
-#     unat = 0
-#     j=0
-#     for i in akey.keys():
-#         temp = [ request.form.get(i),akey[i] ]
-#         uans[i]  = temp[0]
-#         temp.append(uans[i] == akey[i])
-#         if(temp[-1]):
-#             score += 1
-#         report[j+1] = [qlist[j][2]]+ temp
-#         j+=1
-#         if (uans[i] == None):
-#             unat += 1
-#     ratio = [len(akey),unat]
-#     score_data = [quiz_id ,user_id, str(report),score,str(ratio)]
-#     if(sco.add(score_data)):
-#         return render_template("score/submit.html",user=session["user"]["fname"],quiz_id=quiz_id,score=score,ratio=ratio,report=report)
+def store_quiz(quiz_id):
+    data = request.get_json()
+    user_id = uobj.id(data["username"])
+    uans = data["answers"]
+    cans = util.qq_list(quiz_id)
+    report = {}
+    # uans = {}
+    # report = {}
+    # score = 0
+    # unat = 0
+    # j=0
+    # for i in akey.keys():
+    #     temp = [ request.form.get(i),akey[i] ]
+    #     uans[i]  = temp[0]
+    #     temp.append(uans[i] == akey[i])
+    #     if(temp[-1]):
+    #         score += 1
+    #     report[j+1] = [qlist[j][2]]+ temp
+    #     j+=1
+    #     if (uans[i] == None):
+    #         unat += 1
+    # ratio = [len(akey),unat]
+    # score_data = [quiz_id ,user_id, str(report),score,str(ratio)]
+    return {"msg":"ok"}
+    if(sco.add(score_data)):
+        return render_template("score/submit.html",user=session["user"]["fname"],quiz_id=quiz_id,score=score,ratio=ratio,report=report)
 #     else:
 #         return "Error ocured try again"
 

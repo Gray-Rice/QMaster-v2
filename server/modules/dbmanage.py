@@ -37,10 +37,10 @@ class users():
                     cur.execute(f"SELECT id,username,fullname,qualification,dob from Users WHERE username = ?",(username,))
                     users = cur.fetchone()
                 return users
-    def username(self,user_id):
+    def id(self,username):
         with sqlite3.connect("data/instance.db") as con:
             cur = con.cursor()
-            cur.execute(f'''SELECT username from Users WHERE id = ?''',(user_id,))
+            cur.execute(f'''SELECT id from Users WHERE username = ?''',(username,))
             user = cur.fetchone()
             return user[0]
 
