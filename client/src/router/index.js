@@ -34,7 +34,7 @@ function token_valid() {
 
 // Protoection
 router.beforeEach((to, from, next) => {
-  const np = ['/login', '/register']
+  const np = ['/','/login', '/register']
 
   if (np.includes(to.path)){
     return next()

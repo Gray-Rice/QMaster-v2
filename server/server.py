@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template, redirect, url_for, flash, jsonify, session, Response
+from flask import Flask, request, jsonify, Response,send_from_directory
 from flask_restful import Resource, Api
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity, get_jwt
@@ -32,7 +32,7 @@ sco = dbm.score()
 
 ######## START
 
-app = Flask(__name__)
+app = Flask(__name__) #, static_folder="dist/assets", template_folder="dist")
 print("Getting Secrets....")
 secrets = sec.get_secrets()
 if(secrets != None):
@@ -554,7 +554,7 @@ api.add_resource(user_api,"/api/users")
 #         alist=None
 #     return render_template("score/attempts.html",alist=alist,user=session["user"]["fname"])
 
-@app.route('/score/save/<int:quiz_id>',methods=['POST'])
+@app.route('/api/score/save/<int:quiz_id>',methods=['POST'])
 # @jwt_required() 
 def store_quiz(quiz_id):
     data = request.get_json()
@@ -585,7 +585,7 @@ def store_quiz(quiz_id):
 #     else:
 #         return "Error ocured try again"
 
-@app.route('/quiz/<int:quiz_id>', methods=["GET","OPTIONS"])
+@app.route('/api/quiz/<int:quiz_id>', methods=["GET","OPTIONS"])
 @jwt_required() 
 def user_quiz(quiz_id):
     dur = 30 # int(quiz.get(quiz_id=quiz_id)[0][5]) * 60 
@@ -601,6 +601,12 @@ def user_quiz(quiz_id):
 def inval(end):
     inval_cache(end)
     return {"msg":"ok"}
+
+
+# @app.route('/', defaults={'path': ''})
+# @app.route('/<path:path>')
+# def serve_vue(path):
+#     return send_from_directory(app.template_folder, 'index.html')
 
 
 if __name__ == '__main__':

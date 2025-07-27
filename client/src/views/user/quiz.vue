@@ -54,7 +54,7 @@ const minutes = computed(() => Math.floor(time_left.value / 60))
 const paddedSeconds = computed(() => String(time_left.value % 60).padStart(2, '0'))
 
 async function fetch_quiz() {
-    const res = await fetch(`http://localhost:5000/quiz/${quiz_id}`, {
+    const res = await fetch(`http://localhost:5000/api/quiz/${quiz_id}`, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',
@@ -88,7 +88,7 @@ const submit_quiz = async () => {
   localStorage.removeItem('time_left')
 
   try {
-    const res = await fetch(`http://localhost:5000/score/save/${quiz_id}`, {
+    const res = await fetch(`http://localhost:5000/api/score/save/${quiz_id}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
