@@ -42,7 +42,8 @@ class users():
             cur = con.cursor()
             cur.execute(f'''SELECT id from Users WHERE username = ?''',(username,))
             user = cur.fetchone()
-            return user[0]
+            if(user):
+                return user[0]
 
     def search(self,username=None,id=None):
         with sqlite3.connect("data/instance.db") as con:

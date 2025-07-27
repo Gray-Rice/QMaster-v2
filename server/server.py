@@ -5,8 +5,9 @@ from flask_jwt_extended import JWTManager, create_access_token, jwt_required, ge
 from flask_caching import Cache
 from ast import literal_eval
 from datetime import datetime, timedelta
+import pandas as pd
 
-import os, sys, redis, time
+import os, sys, redis, time, io
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -566,7 +567,24 @@ def view_report(report_id):
     time = at[4]
     return {"quiz_name":quiz.name(at[0]),"report":report,"score":score,"ratio":ratio,"time":time}
 
-
+@app.route('/api/export/quiz', methods=["POST"])
+# @jwt_required()
+def export():
+    data = request.get_json()
+    user_id = uobj.id(data["username"].strip())
+    df = util.export_user(user_id=user_id)
+    csv_buffer = io.StringIO()
+    df.to_csv(csv_buffer, index=False)
+    csv_string = csv_buffer.getvalue()
+    
+    # Return as response
+    return Response(
+        csv_string,
+        mimetype='text/csv',
+        headers={
+            f'Content-Disposition': 'attachment; filename={quiz_name}_data.csv'
+        }
+    )
 
 @app.route('/api/quiz/<int:quiz_id>', methods=["GET","OPTIONS"])
 @jwt_required() 
@@ -586,10 +604,10 @@ def inval(end):
     return {"msg":"ok"}
 
 
-@app.route('/', defaults={'path': ''})
-@app.route('/<path:path>')
-def serve_vue(path):
-    return send_from_directory(app.template_folder, 'index.html')
+# @app.route('/', defaults={'path': ''})
+# @app.route('/<path:path>')
+# def serve_vue(path):
+#     return send_from_directory(app.template_folder, 'index.html')
 
 
 if __name__ == '__main__':

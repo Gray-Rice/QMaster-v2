@@ -3,6 +3,7 @@ import modules.dbmanage as dbm
 from datetime import datetime
 from ast import literal_eval
 import re
+import pandas as pd
 
 def valid_mail(mail):
     return re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', mail)
@@ -124,6 +125,22 @@ def get_attempts(user_id):
         out[key].append(temp)
     return out
 
+def export_user(user_id):
+    alist = get_attempts(user_id)
+    out = []
+    for quiz_name, attempts in alist.items():
+        for attempt in attempts:
+            row = {
+                'quiz_name': quiz_name,
+                'time': attempt['time'],
+                'marks': attempt['marks'],
+                'total_questions': attempt['ratio'][0],
+                'unattempted': attempt['ratio'][1],
+                'attempted': attempt['ratio'][0] - attempt['ratio'][1]
+            }
+            out.append(row)
+    df = pd.DataFrame(out)
+    return df
 
 def qq_list(quiz_id):
     obj = dbm.questions()
