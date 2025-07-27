@@ -306,7 +306,7 @@ class score:
         with sqlite3.connect("data/instance.db") as con:
             try:
                 cur = con.cursor()
-                cur.execute(f'''INSERT INTO Scores (quiz_id, user_id, report,marks,ratio) VALUES (?,?,?,?,?)''',score_data)
+                cur.execute(f'''INSERT INTO Scores (quiz_id, user_id,time_stamp, report,marks,ratio) VALUES (?,?,?,?,?,?)''',score_data)
                 con.commit()
                 print("Attempt Recorded")
                 return True

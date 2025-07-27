@@ -4,8 +4,9 @@ from flask_cors import CORS
 from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity, get_jwt
 from flask_caching import Cache
 from ast import literal_eval
+from datetime import datetime, timedelta
 
-import os, datetime, sys, redis, time
+import os, sys, redis, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -41,7 +42,7 @@ else:
     print("Secrets Missing Exiting.....")
     exit()
 
-app.config["JWT_ACCESS_TOKEN_EXPIRES"] = datetime.timedelta(hours=24) # increase hours
+app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(hours=24) # increase hours
 app.config["JWT_TOKEN_LOCATION"] = ["headers"]
 app.config["JWT_HEADER_NAME"] = "Authorization"  # default
 app.config["JWT_HEADER_TYPE"] = "Bearer"   
@@ -503,14 +504,38 @@ class user_api(Resource):
 
 
 class score_api(Resource):
-    def get(self):
-        token = request.headers.get("X-API-KEY")
-        if (not sec.check_token(token)):
-            return {"Error": "Unauthorized - Invalid or No API Key Provided"} ,401
-        scores = apitools.get_score()
-        if (scores):
-            return jsonify({"scores": scores})
-        return {"Error": "No scoress found"} ,204
+    def post(self):
+        data = request.get_json()
+        user_id = uobj.id(data["username"])
+        quiz_id = data["quiz_id"]
+        uans = data["answers"]
+        cans = util.qq_ans(quiz_id)
+        report = {}
+        score = 0
+        unat = 0
+        for i in uans.keys():
+            report[i]  = {}
+            report[i]["qstatement"] = cans[i]["qstatement"]
+            temp = cans[i]["options"]
+            report[i]["select"] = uans[i]
+            correct = temp[int(cans[i]["copt"]-1)]
+            report[i]["correct"] = correct
+            if(uans[i] != ""):
+                if(uans[i] == correct):
+                    score += 1
+                    report[i]["result"] = True
+                else:
+                    report[i]["result"] = False
+            else:
+                unat += 1
+        timestamp = datetime.now().strftime("%Y-%m-%dT%H:%M")
+        ratio = [len(cans),unat]
+        score_data = [quiz_id ,user_id,timestamp, str(report),score,str(ratio)]
+        if(sco.add(score_data)):
+            return {"report":report,"score":score, "ratio": ratio , "quiz_id":quiz_id, "time":timestamp}
+        else:
+            return {"error": "Error ocured try again"}
+
         
 
 api.add_resource(subject_api, "/api/subjects")
@@ -534,61 +559,20 @@ api.add_resource(user_api,"/api/users")
 #     time = at[4]
 #     return render_template("score/report.html",user=session["user"]["fname"],quiz=quiz.name(at[0]),score=score,ratio=ratio,report=report,time=time)
 
-# @app.route('/user/scores/')
+@app.route('/api/scores/attempts',methods=["POST"])
 # @jwt_required()
-# def view_score():
-#     user_id = session["user"]["id"]
-#     alist = {}
-#     for i in sco.get(user_id):
-#         temp = [ i[1],
-#             i[2],
-#             i[3],
-#             literal_eval(i[4])
-#         ]
-#         key = quiz.name(i[0])
-#         if(key not in alist):
-#             alist[key] = [temp,]
-#         else:
-#             alist[key].append(temp)
-#     if(alist == []):
-#         alist=None
-#     return render_template("score/attempts.html",alist=alist,user=session["user"]["fname"])
-
-@app.route('/api/score/save/<int:quiz_id>',methods=['POST'])
-# @jwt_required() 
-def store_quiz(quiz_id):
+def view_score():
     data = request.get_json()
     user_id = uobj.id(data["username"])
-    uans = data["answers"]
-    cans = util.qq_list(quiz_id)
-    report = {}
-    # uans = {}
-    # report = {}
-    # score = 0
-    # unat = 0
-    # j=0
-    # for i in akey.keys():
-    #     temp = [ request.form.get(i),akey[i] ]
-    #     uans[i]  = temp[0]
-    #     temp.append(uans[i] == akey[i])
-    #     if(temp[-1]):
-    #         score += 1
-    #     report[j+1] = [qlist[j][2]]+ temp
-    #     j+=1
-    #     if (uans[i] == None):
-    #         unat += 1
-    # ratio = [len(akey),unat]
-    # score_data = [quiz_id ,user_id, str(report),score,str(ratio)]
-    return {"msg":"ok"}
-    if(sco.add(score_data)):
-        return render_template("score/submit.html",user=session["user"]["fname"],quiz_id=quiz_id,score=score,ratio=ratio,report=report)
-#     else:
-#         return "Error ocured try again"
+    alist = util.get_attempts(user_id)
+    return {"alist": alist}
+    
+
 
 @app.route('/api/quiz/<int:quiz_id>', methods=["GET","OPTIONS"])
 @jwt_required() 
 def user_quiz(quiz_id):
-    dur = 30 # int(quiz.get(quiz_id=quiz_id)[0][5]) * 60 
+    dur = int(quiz.get(quiz_id=quiz_id)[0][5]) * 60 
     qlist = util.qq_list(quiz_id)
     if(qlist):
         return {"questions": qlist,"dur": dur}

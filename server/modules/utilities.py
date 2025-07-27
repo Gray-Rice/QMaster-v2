@@ -106,6 +106,24 @@ class apitools():
                 out[user] = [temp,]
         return out
 
+def get_attempts(user_id):
+    obj = dbm.score()
+    alist = obj.get(user_id=user_id)
+    obj = dbm.quiz()
+    out = {}
+    for i in alist:
+        key = obj.name(i[0])
+        if(key not in out.keys()):
+            out[key] = []
+        temp = {}
+        temp["id"] = i[1]
+        temp["time"] = i[2]
+        temp["marks"] = i[3]
+        temp["ratio"] = literal_eval(i[4])
+
+        out[key].append(temp)
+    return out
+
 
 def qq_list(quiz_id):
     obj = dbm.questions()
@@ -130,13 +148,14 @@ def qq_ans(quiz_id):
     for i in obj.get():
         res = process_quest(list(i))
         res.extend(quizswap(res[1]))
+        res[0] = str(res[0])
         if res[0] not in out.keys():
             out[res[0]] = []
         temp = {}
         temp["qstatement"] = res[2]
         temp["options"] = res[3]
         temp["copt"] = res[4]
-        out[res[0]].append(temp)
+        out[res[0]] = temp
     return out
 
 

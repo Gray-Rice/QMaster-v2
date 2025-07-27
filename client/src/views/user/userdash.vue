@@ -1,6 +1,6 @@
 <template>
   <div>
-    <UserNav />
+    <UserNavbar />
     <div class="main_cont">
       <Response :msgs="messages" @clear="messages = []" />
 
@@ -60,7 +60,6 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import UserNav from '@/components/user-nav.vue'; // Adjust path if necessary
 
 const messages = ref([])
 

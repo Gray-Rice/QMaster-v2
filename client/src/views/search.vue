@@ -1,5 +1,11 @@
 <template>
-  <div class="container mt-5">
+  <div v-if="isAdmin">
+    <AdminNavbar />
+  </div>
+  <div v-else>
+    <UserNavbar />
+  </div>
+  <div class="main_cont">
     <h2 class="text-center">Search</h2>
     <form @submit.prevent="handleSearch" class="form-control mx-auto" style="max-width: 600px;">
       <label class="mt-2">Enter Keyword:</label>
