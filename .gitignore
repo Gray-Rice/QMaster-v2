@@ -5,3 +5,4 @@ docs/
 modtest.py
 report/
 node_modules/
+client/dist/
