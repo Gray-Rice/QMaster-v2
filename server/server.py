@@ -33,7 +33,7 @@ sco = dbm.score()
 
 ######## START
 
-app = Flask(__name__) #, static_folder="dist/assets", template_folder="dist")
+app = Flask(__name__, static_folder="dist/assets", template_folder="dist")
 
 print("Getting Secrets....")
 secrets = sec.get_secrets()
@@ -499,7 +499,7 @@ class user_api(Resource):
 
         users = apitools.get_users()
         if not users:
-            return {"error": "No questions found"}, 404
+            return {"error": "No users found"}, 404
         return {"users": users}, 200
 
 
@@ -508,7 +508,8 @@ class score_api(Resource):
     def post(self):
         data = request.get_json()
         user_id = uobj.id(data["username"])
-        quiz_name = quiz.name(data["quiz_id"])
+        quiz_id = data["quiz_id"]
+        quiz_name = quiz.name(quiz_id)
         uans = data["answers"]
         cans = util.qq_ans(quiz_id)
         report = {}
@@ -585,10 +586,10 @@ def inval(end):
     return {"msg":"ok"}
 
 
-# @app.route('/', defaults={'path': ''})
-# @app.route('/<path:path>')
-# def serve_vue(path):
-#     return send_from_directory(app.template_folder, 'index.html')
+@app.route('/', defaults={'path': ''})
+@app.route('/<path:path>')
+def serve_vue(path):
+    return send_from_directory(app.template_folder, 'index.html')
 
 
 if __name__ == '__main__':

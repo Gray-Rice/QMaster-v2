@@ -1,4 +1,5 @@
 <template>
+  <UserNavbar />
   <div class="main_cont">
     <div v-if="Object.keys(alist).length > 0">
       <div v-for="(attempts, quizName) in alist" :key="quizName" class="card mb-3 rounded-3" style="max-width: 80vw; margin: auto;" >
