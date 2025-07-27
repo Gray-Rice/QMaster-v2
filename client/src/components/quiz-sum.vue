@@ -1,6 +1,6 @@
 <template>
     <div class="text-center">
-      <h2 class="mt-3 mb-3">Quiz {{ reportObject.quiz_id }}</h2>
+      <h2 class="mt-3 mb-3">{{ reportObject.quiz_name }}</h2>
       <p><strong>Submission Time:</strong> {{ new Date(reportObject.time) }}</p>
     </div>
 
@@ -25,9 +25,9 @@
       </tbody>
     </table>
 
-    <div class="mt-3 mb-3 text-center">
-      <router-link to="/user/" class="btn btn-primary">Home</router-link>
-      <router-link to="/user/scores/" class="btn btn-primary" style="padding-left: 1%;">View all Scores</router-link>
+    <div class="mt-3 mb-3 container-fluid d-flex flex-wrap gap-3 justify-content-center text-center">
+      <router-link to="/user/" class="nav-block">Home</router-link>
+      <router-link to="/user/scores/" class="nav-block" >Back</router-link>
     </div>
 
     <div class="card rounded-4 shadow-lg" style="max-width: fit-content; min-width: 40vw; margin: auto;">

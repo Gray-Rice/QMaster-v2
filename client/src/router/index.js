@@ -16,6 +16,8 @@ const routes = [
   // User
   { path: '/user/', meta: { protect: true, auth_level: 'user' }, component: () => import('../views/user/userdash.vue') },
   { path: '/user/quiz/:quiz_id', meta: { protect: true, auth_level: 'user' }, component: () => import('../views/user/quiz.vue') },
+  { path: '/user/scores', meta: { protect: true, auth_level: 'user' }, component: () => import('../views/user/scores.vue') },
+  { path: '/user/report/:report_id', meta: { protect: true, auth_level: 'user' }, component: () => import('../views/user/report.vue') },
   { path: '/search', meta: { protect: true }, component: () => import('../views/search.vue') },
   
 ]
@@ -56,7 +58,7 @@ router.beforeEach((to, from, next) => {
     }
 
     if (req_level && auth_level !== req_level) {
-      return next('/') // add unauthorised page
+      return next('/') // add unauthorised page later
     }
   }
   next()

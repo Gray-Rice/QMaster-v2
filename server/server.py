@@ -34,6 +34,7 @@ sco = dbm.score()
 ######## START
 
 app = Flask(__name__) #, static_folder="dist/assets", template_folder="dist")
+
 print("Getting Secrets....")
 secrets = sec.get_secrets()
 if(secrets != None):
@@ -502,12 +503,12 @@ class user_api(Resource):
         return {"users": users}, 200
 
 
-
 class score_api(Resource):
+    @jwt_required()
     def post(self):
         data = request.get_json()
         user_id = uobj.id(data["username"])
-        quiz_id = data["quiz_id"]
+        quiz_name = quiz.name(data["quiz_id"])
         uans = data["answers"]
         cans = util.qq_ans(quiz_id)
         report = {}
@@ -532,11 +533,18 @@ class score_api(Resource):
         ratio = [len(cans),unat]
         score_data = [quiz_id ,user_id,timestamp, str(report),score,str(ratio)]
         if(sco.add(score_data)):
-            return {"report":report,"score":score, "ratio": ratio , "quiz_id":quiz_id, "time":timestamp}
+            return {"report":report,"score":score, "ratio": ratio , "quiz_name":quiz_name, "time":timestamp}
         else:
             return {"error": "Error ocured try again"}
 
         
+class attempt_api(Resource):
+    @jwt_required()
+    def post(self):
+        data = request.get_json()
+        user_id = uobj.id(data["username"])
+        alist = util.get_attempts(user_id)
+        return {"alist": alist}
 
 api.add_resource(subject_api, "/api/subjects")
 api.add_resource(chapter_api, "/api/chapters")
@@ -544,29 +552,19 @@ api.add_resource(quiz_api, "/api/quiz")
 api.add_resource(question_api, '/api/questions')
 api.add_resource(score_api, "/api/scores")
 api.add_resource(user_api,"/api/users")
+api.add_resource(attempt_api,"/api/attempts")
 
 
-################################################################### Protected Routes
-
-######################################################### Scores
-# @app.route('/user/report/<int:report_id>/')
+@app.route('/api/report/<int:report_id>')
 # @jwt_required() 
-# def view_report(report_id):
-#     at = sco.get_report(report_id)
-#     score = at[1]
-#     ratio = literal_eval(at[2])
-#     report = literal_eval(at[3])
-#     time = at[4]
-#     return render_template("score/report.html",user=session["user"]["fname"],quiz=quiz.name(at[0]),score=score,ratio=ratio,report=report,time=time)
+def view_report(report_id):
+    at = sco.get_report(report_id)
+    score = at[1]
+    ratio = literal_eval(at[2])
+    report = literal_eval(at[3])
+    time = at[4]
+    return {"quiz_name":quiz.name(at[0]),"report":report,"score":score,"ratio":ratio,"time":time}
 
-@app.route('/api/scores/attempts',methods=["POST"])
-# @jwt_required()
-def view_score():
-    data = request.get_json()
-    user_id = uobj.id(data["username"])
-    alist = util.get_attempts(user_id)
-    return {"alist": alist}
-    
 
 
 @app.route('/api/quiz/<int:quiz_id>', methods=["GET","OPTIONS"])
