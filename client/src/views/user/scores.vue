@@ -6,7 +6,7 @@
         <div class="card-body">
           <h4 class="mt-3 d-flex justify-content-between align-items-center">
             {{ quizName }} :
-            <button class="btn btn-outline-primary btn-sm" @click="export_quiz(quizName)">
+            <button class="btn btn-outline-primary btn-sm" @click="export_quiz(username)">
               Export CSV
             </button>
           </h4>
@@ -54,7 +54,6 @@ const username = localStorage.getItem("username")
 
 // Fetch on mount
 async function load_scores() {
-  const user_id = localStorage.getItem('user_id')
   try {
     const res = await fetch(`http://localhost:5000/api/attempts`,{
         method: 'POST',
@@ -77,7 +76,7 @@ async function load_scores() {
   }
 }
 
-async function export_quiz(quizName) {
+async function export_quiz(username) {
   try {
     const res = await fetch('http://localhost:5000/api/export/quiz', {
       method: 'POST',
@@ -86,8 +85,7 @@ async function export_quiz(quizName) {
         'Authorization': `Bearer ${localStorage.getItem('token')}`
       },
       body: JSON.stringify({ 
-        quiz_name: quizName,
-        username : localStorage.getItem("username")
+        username : username
        })
     })
 
@@ -103,7 +101,7 @@ async function export_quiz(quizName) {
     // Create temporary <a> to download file
     const a = document.createElement('a')
     a.href = url
-    a.download = `${quizName}_report.csv`
+    a.download = `user_report.csv`
     a.click()
     window.URL.revokeObjectURL(url)
   } catch (err) {

@@ -13,6 +13,7 @@
                             <p><strong>Name:</strong> {{ user.fullname }}</p>
                             <p><strong>DOB:</strong> {{ user.dob }}</p>
                             <p><strong>Qualification:</strong> {{ user.qualification }}</p>
+                            <button class="btn btn-outline-primary btn-sm" @click="export_quiz(user.username)"> Export CSV </button>
                             </div>
                         </details>
                     </div>
@@ -42,6 +43,39 @@ async function load_users() {
       return
     }
     users.value = data.users
+}
+
+async function export_quiz(username) {
+  try {
+    const res = await fetch('http://localhost:5000/api/export/quiz', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+      },
+      body: JSON.stringify({ 
+        username : username
+       })
+    })
+
+    if (!res.ok) {
+      console.error('Failed to export report')
+      return
+    }
+
+    // Get blob from response
+    const blob = await res.blob()
+    const url = window.URL.createObjectURL(blob)
+
+    // Create temporary <a> to download file
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `user_report.csv`
+    a.click()
+    window.URL.revokeObjectURL(url)
+  } catch (err) {
+    console.error('Error exporting report:', err)
+  }
 }
 
 onMounted(() => {
