@@ -6,6 +6,7 @@ from flask_caching import Cache
 from ast import literal_eval
 from datetime import datetime, timedelta
 import pandas as pd
+from dotenv import load_dotenv
 
 import os, sys, redis, time, io
 
@@ -15,11 +16,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 script_dir = os.path.dirname(os.path.abspath(__file__))
 os.chdir(script_dir)
 
+load_dotenv()
+
+from celery import Celery
+
+
 # custom modules
 import modules.dbmanage as dbm
 import modules.security as sec
 import modules.utilities as util
 
+from modules.reminder import trigger_daily
 from modules.utilities import apitools
 from modules.caching import *
 
@@ -30,7 +37,6 @@ chap = dbm.chapter()
 quiz = dbm.quiz()
 quest = dbm.questions()
 sco = dbm.score()
-
 
 ######## START
 
@@ -54,6 +60,7 @@ jwt = JWTManager(app)
 api = Api(app)
 
 init_redis(host='localhost', port=6379, db=0)
+
 
 # JWT Role Extraction code
 def jwt_role():
@@ -501,7 +508,7 @@ class user_api(Resource):
         users = apitools.get_users()
         if not users:
             return {"error": "No users found"}, 404
-        return {"users": users}, 200
+        return {"users": users}
 
 
 class score_api(Resource):
@@ -596,6 +603,16 @@ def user_quiz(quiz_id):
     else:
         return {"msg":"Quiz not found"},404
 
+#### G-Chat Trigger on-demand
+@app.route("/reminder/daily")
+@jwt_required()
+def daily():
+    role = jwt_role()
+    if role != "admin":
+        return {"error": "Unauthorized - Admin only"}, 403
+    else:
+        trigger_daily()
+    return {'msg':'ok'}
 
 #### Cache invalidator
 @app.route("/inval/<string:end>")

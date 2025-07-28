@@ -125,6 +125,26 @@ def get_attempts(user_id):
         out[key].append(temp)
     return out
 
+
+
+def user_list():
+    obj = dbm.users()
+    out = []
+    for i in obj.get():
+        out.append(list(i))
+    return out
+
+def user_stats():
+    ul = user_list()
+    out = []
+    for i in ul:
+        temp = export_user(i[0])
+        total = len(temp)
+        avg_score = temp["marks"].mean()
+        out.append([i[1],total,avg_score])
+    return out
+    
+
 def export_user(user_id):
     alist = get_attempts(user_id)
     out = []
