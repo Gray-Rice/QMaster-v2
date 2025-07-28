@@ -350,7 +350,7 @@ class quiz_api(Resource):
             data.get("quiz", "").strip(),
             data.get("start", "").strip(),
             data.get("end", "").strip(),
-            data.get("dur", "").strip(),
+            data.get("dur", ""),
             data.get("description", "").strip(),
             data.get("quiz_id", "").strip()
         ]
@@ -565,7 +565,7 @@ api.add_resource(attempt_api,"/api/attempts")
 
 
 @app.route('/api/report/<int:report_id>')
-# @jwt_required() 
+@jwt_required() 
 def view_report(report_id):
     at = sco.get_report(report_id)
     score = at[1]
@@ -575,7 +575,7 @@ def view_report(report_id):
     return {"quiz_name":quiz.name(at[0]),"report":report,"score":score,"ratio":ratio,"time":time}
 
 @app.route('/api/export/quiz', methods=["POST"])
-# @jwt_required()
+@jwt_required()
 def export():
     data = request.get_json()
     user_id = uobj.id(data["username"].strip())
@@ -621,10 +621,10 @@ def inval(end):
     return {"msg":"ok"}
 
 
-# @app.route('/', defaults={'path': ''})
-# @app.route('/<path:path>')
-# def serve_vue(path):
-#     return send_from_directory(app.template_folder, 'index.html')
+@app.route('/', defaults={'path': ''})
+@app.route('/<path:path>')
+def serve_vue(path):
+    return send_from_directory(app.template_folder, 'index.html')
 
 
 if __name__ == '__main__':

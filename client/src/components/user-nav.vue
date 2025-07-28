@@ -3,8 +3,8 @@
         <div class="container-fluid d-flex flex-wrap gap-3 justify-content-start">
 
         <RouterLink to="/user" class="nav-block" >Dashboard</RouterLink>
-        <RouterLink to="/search" class="nav-block" >Search</RouterLink>
         <RouterLink to="/user/scores/" class="nav-block">Scores</RouterLink>
+        <RouterLink to="/search" class="nav-block" >Search</RouterLink>
 
         <div class="ms-auto">
         <div class="dropdown">

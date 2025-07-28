@@ -167,7 +167,7 @@ def qq_list(quiz_id):
     quiz = dbm.quiz()
     out = []
 
-    for i in obj.get():
+    for i in obj.get(quiz_id):
         res = process_quest(list(i))
         res.extend(quizswap(res[1]))
         temp = {}
@@ -176,13 +176,14 @@ def qq_list(quiz_id):
         temp["options"] = res[3]
         temp["copt"] = res[4]
         out.append(temp)
+    print(out)
     return out
 
 def qq_ans(quiz_id):
     obj = dbm.questions()
     quiz = dbm.quiz()
     out = {}
-    for i in obj.get():
+    for i in obj.get(quiz_id):
         res = process_quest(list(i))
         res.extend(quizswap(res[1]))
         res[0] = str(res[0])

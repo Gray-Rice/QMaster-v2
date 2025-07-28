@@ -3,7 +3,7 @@
   <div class="container mt-5 main_cont">
     <h1>Welcome, Admin</h1>
     <p>This is the admin dashboard.</p>
-    <div class="mb-3"><button class="btn btn-primary btn-sm" @click="remind()">Trigger Reminder</button></div>
+    <div class="mb-3"><button class="btn btn-primary" @click="remind()">Trigger Reminder</button></div>
     <RouterLink to="/logout" class="btn btn-danger">Logout</RouterLink>
   </div>
 </template>

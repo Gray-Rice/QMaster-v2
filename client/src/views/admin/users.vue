@@ -13,7 +13,7 @@
                             <p><strong>Name:</strong> {{ user.fullname }}</p>
                             <p><strong>DOB:</strong> {{ user.dob }}</p>
                             <p><strong>Qualification:</strong> {{ user.qualification }}</p>
-                            <button class="btn btn-outline-primary btn-sm mb-3" @click="export_quiz(user.username)"> Export CSV </button>
+                            <button class="btn btn-outline-primary mb-3" @click="export_quiz(user.username)"> Export CSV </button>
                             </div>
                         </details>
                     </div>

@@ -2,13 +2,14 @@
   <UserNavbar />
   <div class="main_cont">
     <div v-if="Object.keys(alist).length > 0">
+      <div class="d-flex justify-content-end mb-3"><button class="btn btn-primary" @click="export_quiz(username)">
+              Export CSV
+            </button>
+      </div>
       <div v-for="(attempts, quizName) in alist" :key="quizName" class="card mb-3 rounded-3" style="max-width: 80vw; margin: auto;" >
         <div class="card-body">
           <h4 class="mt-3 d-flex justify-content-between align-items-center">
             {{ quizName }} :
-            <button class="btn btn-outline-primary btn-sm" @click="export_quiz(username)">
-              Export CSV
-            </button>
           </h4>
           <details v-for="(attempt, index) in attempts" :key="attempt.id">
             <summary>Attempt {{ index + 1 }} — {{ new Date(attempt.time) }}</summary>
