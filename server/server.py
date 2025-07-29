@@ -2,11 +2,10 @@ from flask import Flask, request, jsonify, Response,send_from_directory
 from flask_restful import Resource, Api
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity, get_jwt
-from flask_caching import Cache
 from ast import literal_eval
 from datetime import datetime, timedelta
 import pandas as pd
-from dotenv import load_dotenv
+
 
 import os, sys, redis, time, io
 
@@ -15,10 +14,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # Setting Working Directory
 script_dir = os.path.dirname(os.path.abspath(__file__))
 os.chdir(script_dir)
-
-load_dotenv()
-
-from celery import Celery
 
 
 # custom modules
@@ -60,6 +55,7 @@ jwt = JWTManager(app)
 api = Api(app)
 
 init_redis(host='localhost', port=6379, db=0)
+
 
 
 # JWT Role Extraction code

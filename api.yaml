@@ -1,0 +1,289 @@
+swagger: "2.0"
+info:
+  title: Quiz Master API
+  description: API for managing subjects, chapters, quizzes, questions, users, scores, and attempts.
+  version: "1.0.0"
+
+host: localhost:5000
+basePath: /
+schemes:
+  - http
+produces:
+  - application/json
+
+paths:
+  /login:
+    post:
+      summary: Log in a user and return a JWT token
+      consumes:
+        - application/json
+      parameters:
+        - in: body
+          name: credentials
+          required: true
+          schema:
+            type: object
+            required: [username, password]
+            properties:
+              username:
+                type: string
+              password:
+                type: string
+      responses:
+        200:
+          description: Login successful
+        400:
+          description: Missing fields
+        401:
+          description: Wrong password
+        404:
+          description: Username not found
+
+  /register:
+    post:
+      summary: Register a new user
+      consumes:
+        - application/json
+      parameters:
+        - in: body
+          name: user
+          required: true
+          schema:
+            type: object
+            required: [username, password, fullname, qualification, dob]
+            properties:
+              username: { type: string }
+              password: { type: string }
+              fullname: { type: string }
+              qualification: { type: string }
+              dob: { type: string }
+      responses:
+        201:
+          description: Registration successful
+        400:
+          description: Invalid input or missing fields
+        409:
+          description: Username already exists
+
+  /search:
+    post:
+      summary: Search content (user or admin role)
+      security: [BearerAuth: []]
+      consumes:
+        - application/json
+      parameters:
+        - in: body
+          name: search
+          required: true
+          schema:
+            type: object
+            required: [category, keyword]
+            properties:
+              category: { type: string }
+              keyword: { type: string }
+      responses:
+        200: { description: Search results }
+        422: { description: Invalid JWT }
+
+
+  /api/subject:
+    get:
+      summary: Get all subjects
+      security: [BearerAuth: []]
+      responses:
+        200:
+          description: List of subjects
+    post:
+      summary: Add a new subject
+      security: [BearerAuth: []]
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            required: [code, subject, description]
+            properties:
+              code: { type: string }
+              subject: { type: string }
+              description: { type: string }
+      responses:
+        201: { description: Subject added }
+        409: { description: Subject already exists }
+    put:
+      summary: Update a subject
+      security: [BearerAuth: []]
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            required: [subject, description, sub_id]
+            properties:
+              subject: { type: string }
+              description: { type: string }
+              sub_id: { type: string }
+      responses:
+        200: { description: Subject updated }
+    delete:
+      summary: Delete a subject
+      security: [BearerAuth: []]
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            required: [sub_id]
+            properties:
+              sub_id: { type: string }
+      responses:
+        200: { description: Subject deleted }
+
+  /api/chapter:
+    get:
+      summary: Get all chapters
+      security: [BearerAuth: []]
+      responses:
+        200: { description: List of chapters }
+    post:
+      summary: Add a new chapter
+      security: [BearerAuth: []]
+      responses:
+        201: { description: Chapter added }
+    put:
+      summary: Update a chapter
+      security: [BearerAuth: []]
+      responses:
+        200: { description: Chapter updated }
+    delete:
+      summary: Delete a chapter
+      security: [BearerAuth: []]
+      responses:
+        200: { description: Chapter deleted }
+
+  /api/quiz:
+    get:
+      summary: Get all quizzes
+      security: [BearerAuth: []]
+      responses:
+        200: { description: List of quizzes }
+    post:
+      summary: Add a new quiz
+      security: [BearerAuth: []]
+      responses:
+        201: { description: Quiz added }
+    put:
+      summary: Update a quiz
+      security: [BearerAuth: []]
+      responses:
+        200: { description: Quiz updated }
+    delete:
+      summary: Delete a quiz
+      security: [BearerAuth: []]
+      responses:
+        200: { description: Quiz deleted }
+
+  /api/question:
+    get:
+      summary: Get all questions
+      security: [BearerAuth: []]
+      responses:
+        200: { description: List of questions }
+    post:
+      summary: Add questions to a quiz
+      security: [BearerAuth: []]
+      responses:
+        200: { description: Questions added }
+    put:
+      summary: Update a question
+      security: [BearerAuth: []]
+      responses:
+        200: { description: Question updated }
+    delete:
+      summary: Delete a question
+      security: [BearerAuth: []]
+      responses:
+        200: { description: Question deleted }
+
+  /api/user:
+    get:
+      summary: Get all users (admin only)
+      security: [BearerAuth: []]
+      responses:
+        200: { description: List of users }
+
+  /api/score:
+    post:
+      summary: Submit score for a quiz
+      security: [BearerAuth: []]
+      responses:
+        200: { description: Score and report returned }
+
+  /api/attempt:
+    post:
+      summary: Get user quiz attempts
+      security: [BearerAuth: []]
+      responses:
+        200: { description: Attempt list }
+
+  /api/report/{report_id}:
+    get:
+      summary: Get detailed report for a quiz attempt
+      security: [BearerAuth: []]
+      parameters:
+        - in: path
+          name: report_id
+          required: true
+          type: integer
+      responses:
+        200:
+          description: Report retrieved successfully
+        404:
+          description: Report not found
+
+  /api/export/quiz:
+    post:
+      summary: Export quiz performance for a user
+      security: [BearerAuth: []]
+      consumes:
+        - application/json
+      parameters:
+        - in: body
+          name: user
+          required: true
+          schema:
+            type: object
+            required: [username]
+            properties:
+              username: { type: string }
+      responses:
+        200:
+          description: CSV file returned
+          schema:
+            type: string
+            format: binary
+        400:
+          description: Bad request
+
+  /api/quiz/{quiz_id}:
+    get:
+      summary: Get questions and duration for a quiz
+      security: [BearerAuth: []]
+      parameters:
+        - in: path
+          name: quiz_id
+          required: true
+          type: integer
+      responses:
+        200:
+          description: Quiz questions and duration
+        404:
+          description: Quiz not found
+
+securityDefinitions:
+  BearerAuth:
+    type: jwt
+    name: Authorization
+    in: header
