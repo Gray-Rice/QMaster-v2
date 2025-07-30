@@ -125,3 +125,14 @@ def inval_cache(endpoint):
     except Exception as e:
         logger.error(f"Cache invalidation error: {e}")
     return 0
+
+def flush_cache():
+    if not redis_available or not rdb:
+        return 0
+    
+    try:
+        rdb.flushdb()
+        logger.info(" Cache cleared")
+    except Exception as e:
+        logger.error(f"Cache invalidation error: {e}")
+    return 0

@@ -176,7 +176,6 @@ def qq_list(quiz_id):
         temp["options"] = res[3]
         temp["copt"] = res[4]
         out.append(temp)
-    print(out)
     return out
 
 def qq_ans(quiz_id):
@@ -244,7 +243,6 @@ def check(key,data,strict=False):
                     return x
     return False
 
-from flask import jsonify
 
 def search(query, admin=False):
     match query[0].lower():

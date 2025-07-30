@@ -5,8 +5,6 @@ from flask_jwt_extended import JWTManager, create_access_token, jwt_required, ge
 from ast import literal_eval
 from datetime import datetime, timedelta
 import pandas as pd
-
-
 import os, sys, redis, time, io
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -611,9 +609,9 @@ def daily():
     return {'msg':'ok'}
 
 #### Cache invalidator
-@app.route("/inval/<string:end>")
-def inval(end):
-    inval_cache(end)
+@app.route("/inval/")
+def inval():
+    flush_cache()
     return {"msg":"ok"}
 
 
